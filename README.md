@@ -51,6 +51,27 @@ Cada fase entrega um produto funcional e testável. O acompanhamento é feito pe
 - **Telemetria de desempenho** (RAM e FPS) no Desktop.
 - **Testes de usabilidade com perfis reais**, incluindo idosos, antes de encerrar as Fases 1 e 4.
 
+## Estrutura do repositório
+
+| Pasta | Conteúdo |
+|---|---|
+| [`app/`](app/) | App Flutter (Windows, macOS, Linux, Android, iOS) |
+| [`docs/`](docs/) | Plano, roteiro e [arquitetura](docs/arquitetura.md) |
+
+Os serviços que vierem depois (ex.: o gateway de IA da Fase 5) ganham pastas próprias ao lado de `app/`.
+
+## Como rodar o app
+
+Pré-requisito: [Flutter](https://docs.flutter.dev/get-started/install) estável (3.50 ou mais novo).
+
+```bash
+cd app
+flutter pub get
+flutter run -d windows   # ou macos, linux, um Android/iOS conectado
+flutter test             # testes
+flutter analyze          # análise estática
+```
+
 ## Status
 
-🌱 Em planejamento. Nenhum código do app foi escrito ainda.
+🌱 Fase 1 em andamento: base do app, arquitetura e troca de perfis prontas (Etapa 1.1).
