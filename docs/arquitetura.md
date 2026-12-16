@@ -21,7 +21,7 @@ app/lib/
 ├── core/                # coisas transversais sem regra de negócio
 │   ├── brand/           # textos da identidade Blastáno
 │   ├── storage/         # acesso a armazenamento local
-│   └── theme/           # tema (a Etapa 1.2 amplia)
+│   └── design_system/   # temas, medidas e componentes base (ver design-system.md)
 ├── shared/widgets/      # widgets reaproveitados por várias features
 └── features/
     └── <feature>/
