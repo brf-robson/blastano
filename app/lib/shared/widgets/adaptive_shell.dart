@@ -14,14 +14,14 @@ class ShellDestination {
     required this.path,
     required this.label,
     required this.icon,
-    required this.selectedIcon,
     required this.page,
   });
 
   final String path;
   final String label;
+
+  /// Desenhado vazado; a aba selecionada mostra o mesmo ícone preenchido.
   final IconData icon;
-  final IconData selectedIcon;
   final Widget page;
 }
 
@@ -84,7 +84,7 @@ class AdaptiveShell extends StatelessWidget {
                 for (final d in destinations)
                   NavigationRailDestination(
                     icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selectedIcon),
+                    selectedIcon: Icon(d.icon, fill: 1),
                     label: Text(d.label),
                   ),
               ],
@@ -138,7 +138,7 @@ class _BottomBar extends StatelessWidget {
         for (final d in destinations)
           NavigationDestination(
             icon: Icon(d.icon, size: iconSize),
-            selectedIcon: Icon(d.selectedIcon, size: iconSize),
+            selectedIcon: Icon(d.icon, size: iconSize, fill: 1),
             label: d.label,
           ),
       ],
