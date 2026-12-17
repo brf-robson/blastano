@@ -9,7 +9,7 @@ Decisões da Etapa 1.1 (issue #1). Valem para todo o app Flutter em [`app/`](../
 | Estado e injeção de dependências | [Riverpod](https://riverpod.dev) | Sem `BuildContext` para ler estado, fácil de testar com overrides. |
 | Rotas | [go_router](https://pub.dev/packages/go_router) | Rotas por URL, redirecionamento (guarda de perfil) e abas com estado (`StatefulShellRoute`). |
 | Preferências locais | shared_preferences | Guarda o perfil escolhido no dispositivo. |
-| Banco local | Drift (SQLite), na Etapa 1.3 | Conforme o plano. |
+| Banco local | Drift (SQLite) | Bíblia offline e marcações (Etapa 1.3, ver [biblia.md](biblia.md)). |
 
 ## Pastas (feature-first + camadas limpas)
 

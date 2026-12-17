@@ -2,6 +2,7 @@ import '../../../app/router/routes.dart';
 import '../../../core/design_system/app_icons.dart';
 import '../../../shared/widgets/adaptive_shell.dart';
 import '../../../shared/widgets/placeholder_page.dart';
+import '../../bible/presentation/bible_page.dart';
 
 /// Abas do Perfil Membro: no máximo 3, grandes e com rótulo (Etapa 1.2).
 const memberDestinations = [
@@ -19,11 +20,7 @@ const memberDestinations = [
     path: Routes.memberBible,
     label: 'Bíblia',
     icon: AppIcons.bible,
-    page: PlaceholderPage(
-      title: 'Bíblia',
-      icon: AppIcons.bible,
-      message: 'Leitura com várias traduções chega na Etapa 1.3.',
-    ),
+    page: BiblePage(),
   ),
   ShellDestination(
     path: Routes.memberNotices,
