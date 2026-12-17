@@ -27,7 +27,7 @@ Ele atende três perfis (**Membro**, **Equipe/Louvor** e **Técnico/Projeção**
 | Ícones novos do app | ✅ Concluído | #25 |
 | Build do Windows pelo GitHub Actions | ✅ Concluído | #23 |
 | 1.3 Motor bíblico offline (BLIVRE e JFAAL) | ✅ Concluída | #26 |
-| 2.1 Cadastro de músicas e cifras com transposição | 🔍 Em revisão | #PRNUM |
+| 2.1 Cadastro de músicas e cifras com transposição | 🔍 Em revisão | #28 |
 | Feature flags, migrações versionadas e teste com usuários reais | ⏳ Em aberto (issues #19, #20, #17) | |
 
 ## O que o app já faz
