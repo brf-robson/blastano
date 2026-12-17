@@ -52,6 +52,19 @@ abstract final class AppIcons {
   static const marks = Symbols.bookmarks_rounded;
   static const note = Symbols.edit_note_rounded;
 
+  // Músicas e cifras.
+  static const song = Symbols.music_note_rounded;
+  static const add = Symbols.add_rounded;
+  static const edit = Symbols.edit_rounded;
+  static const save = Symbols.check_rounded;
+  static const transposeUp = Symbols.add_rounded;
+  static const transposeDown = Symbols.remove_rounded;
+  static const resetKey = Symbols.restart_alt_rounded;
+  static const chords = Symbols.piano_rounded;
+  static const tempo = Symbols.timer_rounded;
+  static const moveUp = Symbols.arrow_upward_rounded;
+  static const moveDown = Symbols.arrow_downward_rounded;
+
   /// Peso do traço (100 a 700). Um pouco acima do padrão (400) para
   /// leitura fácil; mais grosso no alto contraste.
   static const weight = 500.0;
