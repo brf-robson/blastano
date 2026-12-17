@@ -1,0 +1,24 @@
+{
+  "translations": [
+    {
+      "id": "blivre",
+      "abbreviation": "BLIVRE",
+      "name": "Bíblia Livre",
+      "license": "CC BY 3.0 Brasil",
+      "attribution": "Bíblia Livre (BLIVRE), © Diego Santos, Mario Sérgio e Marco Teles, 2018. Licença Creative Commons Atribuição 3.0 Brasil (creativecommons.org/licenses/by/3.0/br). Novo Testamento do Textus Receptus, edição 2018.2.0. Adaptação para o Blastáno: notas de rodapé e referências cruzadas não incluídas; palavras acrescentadas pelos tradutores sem marcação.",
+      "sourceUrl": "https://github.com/blivre/BibliaLivre",
+      "contentVersion": 1,
+      "file": "assets/bible/blivre.tsv.gz"
+    },
+    {
+      "id": "jfaal",
+      "abbreviation": "JFAAL",
+      "name": "Almeida Atualizada Livre",
+      "license": "CC BY 3.0 Brasil / MIT",
+      "attribution": "As Escrituras em português são da JFAAL, Copyright © Marcos Cristiano Alves Ferreira. Setembro de 2024. Licença Creative Commons Atribuição 3.0 Brasil (creativecommons.org/licenses/by/3.0/br). Revisão da Almeida de 1911 (domínio público).",
+      "sourceUrl": "https://github.com/BibliaJFAAL/JFAAL",
+      "contentVersion": 1,
+      "file": "assets/bible/jfaal.tsv.gz"
+    }
+  ]
+}

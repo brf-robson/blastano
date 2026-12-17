@@ -64,10 +64,7 @@ void main() {
 
     await tester.tap(find.text('Bíblia'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Leitura com várias traduções chega na Etapa 1.3.'),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('bible-passage-button')), findsOneWidget);
   });
 
   testWidgets('tela larga usa navegação lateral', (tester) async {

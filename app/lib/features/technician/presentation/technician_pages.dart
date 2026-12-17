@@ -2,6 +2,7 @@ import '../../../app/router/routes.dart';
 import '../../../core/design_system/app_icons.dart';
 import '../../../shared/widgets/adaptive_shell.dart';
 import '../../../shared/widgets/placeholder_page.dart';
+import '../../bible/presentation/bible_page.dart';
 
 /// Abas do Perfil Técnico/Projeção (cabine completa na Fase 3).
 const technicianDestinations = [
@@ -19,11 +20,7 @@ const technicianDestinations = [
     path: Routes.technicianBible,
     label: 'Bíblia',
     icon: AppIcons.bible,
-    page: PlaceholderPage(
-      title: 'Bíblia',
-      icon: AppIcons.bible,
-      message: 'Busca e projeção de versículos.',
-    ),
+    page: BiblePage(),
   ),
   ShellDestination(
     path: Routes.technicianSettings,

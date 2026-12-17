@@ -37,6 +37,20 @@ abstract final class AppIcons {
   static const textSmaller = Symbols.text_decrease_rounded;
   static const textLarger = Symbols.text_increase_rounded;
   static const selected = Symbols.check_circle_rounded;
+  static const search = Symbols.search_rounded;
+  static const copy = Symbols.content_copy_rounded;
+  static const delete = Symbols.delete_rounded;
+  static const close = Symbols.close_rounded;
+  static const info = Symbols.info_rounded;
+  static const previous = Symbols.chevron_left_rounded;
+  static const next = Symbols.chevron_right_rounded;
+
+  // Bíblia.
+  static const translation = Symbols.translate_rounded;
+  static const compare = Symbols.compare_rounded;
+  static const favorite = Symbols.bookmark_rounded;
+  static const marks = Symbols.bookmarks_rounded;
+  static const note = Symbols.edit_note_rounded;
 
   /// Peso do traço (100 a 700). Um pouco acima do padrão (400) para
   /// leitura fácil; mais grosso no alto contraste.
