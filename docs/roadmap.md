@@ -1,25 +1,32 @@
 # Roteiro do Blastáno
 Resumo das fases e etapas. Detalhes em [plano-de-desenvolvimento.md](plano-de-desenvolvimento.md). Acompanhe pelos Milestones e Issues do repositório.
 
+**Situação atual:** Fase 1 concluída. Próximo passo: Etapa 2.1.
+
 ## Fase 1 – Fundação, Design System e Núcleo Offline (MVP 1)
 
 **Objetivo:** Construir a base visual acessível, o banco de dados local e o leitor bíblico multi-traduções.
 
+✅ **Concluída** (PRs #22, #24, #25, #26; build do Windows no PR #23). Ainda em aberto no milestone: feature flags (#19), migrações versionadas (#20) e teste de usabilidade com perfis reais (#17).
+
 ### Etapa 1.1 – Setup e Arquitetura Base
-- [ ] Configurar repositório monorepo/modular em Flutter (Windows, macOS, Android, iOS) com identidade visual Blastáno (Semeando a Palavra — Quem agradece, cresce)
-- [ ] Definir arquitetura limpa (Clean Architecture ou Feature-first) separando regras de negócio, dados locais e interface
-- [ ] Implementar roteamento e troca dinâmica de perfis (Membro, Equipe, Técnico)
+- [x] Configurar repositório monorepo/modular em Flutter (Windows, macOS, Linux, Android, iOS) com identidade visual Blastáno (Semeando a Palavra — Quem agradece, cresce)
+- [x] Definir arquitetura limpa (Clean Architecture ou Feature-first) separando regras de negócio, dados locais e interface
+- [x] Implementar roteamento e troca dinâmica de perfis (Membro, Equipe, Técnico)
 
 ### Etapa 1.2 – Design System Inclusivo e Acessível
-- [ ] Criar componentes base com tipografia escalável globalmente (A+/A-)
-- [ ] Temas Claro/Escuro (cabine técnica) e Alto Contraste
-- [ ] Navegação simplificada do Perfil Membro (máx. 3 abas grandes: Culto Hoje, Bíblia, Avisos)
+- [x] Criar componentes base com tipografia escalável globalmente (A+/A-)
+- [x] Temas Claro/Escuro (cabine técnica) e Alto Contraste
+- [x] Navegação simplificada do Perfil Membro (máx. 3 abas grandes: Culto Hoje, Bíblia, Avisos)
 
 ### Etapa 1.3 – Motor Bíblico Multi-Traduções (Offline)
-- [ ] Estruturar banco SQLite para múltiplas versões simultâneas (começando por licenças abertas: ACF, Bíblia Livre, KJA; preparado para ARC e NVI licenciadas)
-- [ ] Seletor rápido de Livro, Capítulo e Versículo em grade visual
-- [ ] Comparador lado a lado de duas traduções
-- [ ] Favoritos e anotações locais
+- [x] Estruturar banco SQLite (Drift) para múltiplas versões simultâneas, começando pelas traduções livres Bíblia Livre (BLIVRE) e Almeida Atualizada Livre (JFAAL) e preparado para versões licenciadas (ACF, KJA, ARC, NVI...)
+- [x] Seletor rápido de Livro, Capítulo e Versículo em grade visual
+- [x] Comparador lado a lado de duas traduções
+- [x] Favoritos e anotações locais
+- [x] Busca por referência ou por palavras (extra)
+
+> **Nota sobre licenças:** o plano original citava ACF e KJA como traduções abertas, mas elas **não são livres** (direitos da SBTB e da Abba Press). Só entram no app com licença da editora. Ver [biblia.md](biblia.md).
 
 ## Fase 2 – Acervo Musical, Cifras e Gestão de Equipe
 

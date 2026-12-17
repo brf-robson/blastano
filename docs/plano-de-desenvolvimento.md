@@ -23,7 +23,7 @@ Este documento define a arquitetura, as decisões técnicas e o roteiro de desen
 
   * *Motivo:* Base de código única (\~95% de reaproveitamento), renderização gráfica nativa de alta performance (60/120 FPS) para vídeos de fundo e transições de slides, além de suporte a múltiplas janelas no Desktop.
 
-* **Banco de Dados Local (Offline):** **SQLite (via Drift ou Isar)**
+* **Banco de Dados Local (Offline):** **SQLite (via Drift)**
 
   * *Motivo:* Armazenamento ultra-rápido de múltiplas traduções da Bíblia, letras, cifras e roteiros diretamente no dispositivo, com busca instantânea em milissegundos.
 
@@ -49,7 +49,7 @@ O projeto **Blastáno** está dividido em **5 Fases**, onde cada fase entrega um
 
 * **Etapa 1.1 – Setup e Arquitetura Base**
 
-  * Configuração do repositório monorepo/modular em Flutter (Windows, macOS, Android, iOS) com identidade visual **Blastáno** (*Semeando a Palavra — Quem agradece, cresce*).
+  * Configuração do repositório monorepo/modular em Flutter (Windows, macOS, Linux, Android, iOS) com identidade visual **Blastáno** (*Semeando a Palavra — Quem agradece, cresce*).
 
   * Definição da arquitetura limpa (*Clean Architecture* ou *Feature-first*) separando regras de negócio, dados locais e interface.
 
@@ -63,7 +63,7 @@ O projeto **Blastáno** está dividido em **5 Fases**, onde cada fase entrega um
 
 * **Etapa 1.3 – Motor Bíblico Multi-Traduções (Offline)**
 
-  * Estruturação do banco SQLite para suportar múltiplas versões simultâneas (iniciando com traduções de licença aberta/livre, como ACF, Bíblia Livre ou KJA, estruturadas para receber versões licenciadas como ARC e NVI posteriormente).
+  * Estruturação do banco SQLite para suportar múltiplas versões simultâneas (iniciando com traduções de licença livre, a Bíblia Livre e a Almeida Atualizada Livre (JFAAL), estruturadas para receber versões licenciadas como ACF, KJA, ARC e NVI posteriormente). *Correção:* a versão original deste plano citava ACF e KJA como livres, mas elas têm direitos das editoras (ver [biblia.md](biblia.md)).
 
   * Seletor rápido de Livro, Capítulo e Versículo em grade visual (fácil toque).
 
