@@ -56,7 +56,7 @@ Cada fase entrega um produto funcional e testável. O acompanhamento é feito pe
 | Pasta | Conteúdo |
 |---|---|
 | [`app/`](app/) | App Flutter (Windows, macOS, Linux, Android, iOS) |
-| [`docs/`](docs/) | Plano, roteiro e [arquitetura](docs/arquitetura.md) |
+| [`docs/`](docs/) | Plano, roteiro, [arquitetura](docs/arquitetura.md) e [design system](docs/design-system.md) |
 
 Os serviços que vierem depois (ex.: o gateway de IA da Fase 5) ganham pastas próprias ao lado de `app/`.
 
@@ -74,4 +74,4 @@ flutter analyze          # análise estática
 
 ## Status
 
-🌱 Fase 1 em andamento: base do app, arquitetura e troca de perfis prontas (Etapa 1.1).
+🌱 Fase 1 em andamento: base do app e troca de perfis (Etapa 1.1) e design system acessível (Etapa 1.2) prontos.

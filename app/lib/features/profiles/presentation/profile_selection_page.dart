@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/routes.dart';
 import '../../../core/brand/brand.dart';
+import '../../../core/design_system/tokens.dart';
+import '../../../core/design_system/widgets/large_option_card.dart';
+import '../../appearance/presentation/appearance_sheet.dart';
+import '../../appearance/presentation/widgets/text_size_controls.dart';
 import '../domain/user_profile.dart';
 import 'profile_controller.dart';
 import 'profile_visuals.dart';
@@ -18,10 +22,18 @@ class ProfileSelectionPage extends ConsumerWidget {
     final current = ref.watch(profileControllerProvider);
 
     return Scaffold(
+      appBar: AppBar(
+        // Ajustes de leitura antes mesmo de escolher o perfil.
+        actions: const [
+          TextSizeControls(),
+          AppearanceButton(),
+          SizedBox(width: AppSpacing.sm),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Column(
@@ -51,8 +63,11 @@ class ProfileSelectionPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   for (final profile in UserProfile.values) ...[
-                    _ProfileOption(
-                      profile: profile,
+                    LargeOptionCard(
+                      key: ValueKey('profile-option-${profile.id}'),
+                      icon: profile.icon,
+                      title: profile.label,
+                      description: profile.description,
                       selected: profile == current,
                       onTap: () async {
                         await ref
@@ -71,66 +86,6 @@ class ProfileSelectionPage extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge,
                   ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileOption extends StatelessWidget {
-  const _ProfileOption({
-    required this.profile,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final UserProfile profile;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: 'Perfil ${profile.label}. ${profile.description}',
-      excludeSemantics: true,
-      child: Card(
-        key: ValueKey('profile-option-${profile.id}'),
-        clipBehavior: Clip.antiAlias,
-        color: selected ? scheme.primaryContainer : null,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            // Alvo de toque bem maior que o mínimo de 48 px.
-            constraints: const BoxConstraints(minHeight: 88),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Icon(profile.icon, size: 40, color: scheme.primary),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(profile.label, style: theme.textTheme.titleLarge),
-                        const SizedBox(height: 4),
-                        Text(
-                          profile.description,
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (selected) Icon(Icons.check_circle, color: scheme.primary),
                 ],
               ),
             ),
