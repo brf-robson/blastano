@@ -2,6 +2,7 @@ import '../../../app/router/routes.dart';
 import '../../../core/design_system/app_icons.dart';
 import '../../../shared/widgets/adaptive_shell.dart';
 import '../../../shared/widgets/placeholder_page.dart';
+import '../../songs/presentation/song_list_page.dart';
 
 /// Abas do Perfil Equipe/Louvor (conteúdo na Fase 2).
 const teamDestinations = [
@@ -9,11 +10,7 @@ const teamDestinations = [
     path: Routes.teamSongs,
     label: 'Repertório',
     icon: AppIcons.repertoire,
-    page: PlaceholderPage(
-      title: 'Repertório',
-      icon: AppIcons.repertoire,
-      message: 'Músicas, letras e cifras chegam na Etapa 2.1.',
-    ),
+    page: SongListPage(),
   ),
   ShellDestination(
     path: Routes.teamSchedules,

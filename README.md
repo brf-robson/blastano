@@ -18,7 +18,7 @@ Ele atende três perfis (**Membro**, **Equipe/Louvor** e **Técnico/Projeção**
 ## Status
 
 ✅ **Fase 1 (MVP 1) entregue**: base do app, design system acessível e Bíblia offline.
-🌱 **Próximo passo:** Fase 2, começando pela Etapa 2.1 (cadastro unificado de músicas).
+🌱 **Fase 2 em andamento:** Etapa 2.1 (músicas e cifras) em revisão.
 
 | Etapa | Situação | PR |
 |---|---|---|
@@ -27,6 +27,7 @@ Ele atende três perfis (**Membro**, **Equipe/Louvor** e **Técnico/Projeção**
 | Ícones novos do app | ✅ Concluído | #25 |
 | Build do Windows pelo GitHub Actions | ✅ Concluído | #23 |
 | 1.3 Motor bíblico offline (BLIVRE e JFAAL) | ✅ Concluída | #26 |
+| 2.1 Cadastro de músicas e cifras com transposição | 🔍 Em revisão | #28 |
 | Feature flags, migrações versionadas e teste com usuários reais | ⏳ Em aberto (issues #19, #20, #17) | |
 
 ## O que o app já faz
@@ -43,8 +44,13 @@ Ele atende três perfis (**Membro**, **Equipe/Louvor** e **Técnico/Projeção**
   - favoritos e anotações locais;
   - o leitor lembra onde você parou.
   Detalhes e licenças em [docs/biblia.md](docs/biblia.md).
+- **Músicas e cifras** (Perfil Equipe → Repertório):
+  - cadastro com título, artista, tom original, BPM e letra em blocos (Verso, Refrão, Ponte…);
+  - acordes em cima da sílaba certa, mesmo com texto grande; dá para colar a cifra com os acordes na linha de cima;
+  - troca de tom na hora (−/+ meio tom ou direto no tom desejado) e modo só letra.
+  Detalhes em [docs/musicas.md](docs/musicas.md).
 
-As abas de Culto Hoje, Avisos, Repertório, Escalas, Roteiro e Cabine ainda são telas de espera: ganham conteúdo nas Fases 2 a 4.
+As abas de Culto Hoje, Avisos, Escalas, Roteiro e Cabine ainda são telas de espera: ganham conteúdo nas Fases 2 a 4.
 
 ## Baixar para Windows
 
