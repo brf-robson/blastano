@@ -51,3 +51,28 @@ Use os tokens em vez de números soltos.
 - Exatamente 3 abas: **Culto Hoje**, **Bíblia** e **Avisos**.
 - Sempre embaixo, em qualquer tamanho de tela (inclusive no computador), com barra de 88 px, ícones de 32 px e rótulos em negrito sempre visíveis.
 - Equipe e Técnico mantêm barra comum no celular e menu lateral em telas largas.
+
+## Ícones
+
+![Ícones antes e depois](img/icones-antes-depois.png)
+
+- **Família:** Material Symbols arredondado (pacote `material_symbols_icons`), no lugar do Material Icons antigo. Traço macio, mesmo desenho em todas as plataformas.
+- **Um nome por conceito:** use `AppIcons` (`core/design_system/app_icons.dart`), nunca `Icons.*` ou `Symbols.*` direto. Ex.: `AppIcons.serviceToday` (igreja), `AppIcons.bible` (livro aberto), `AppIcons.notices` (megafone), `AppIcons.projectionBooth` (enviar para a tela).
+- **Estado:** a aba inativa mostra o ícone vazado; a selecionada, o mesmo ícone preenchido (`fill: 1`). `ShellDestination` recebe só `icon`.
+- **Peso:** 500 (um pouco acima do padrão 400) para leitura fácil; no alto contraste, peso 600 e grau 200, que engrossam o traço sem mudar o tamanho.
+- **Marca:** `BrandMark` desenha o broto saindo do livro aberto (`assets/icons/blastano.svg`, grade 24 × 24, uma cor só, segue o `IconTheme`).
+
+### Ícone do app
+
+![Ícone do app](img/icone-app.png)
+
+Broto saindo da Palavra aberta, em verde "broto" com folhas em verde-limão e páginas creme. As fontes ficam em `app/assets/branding/*.svg`:
+
+| Arquivo | Uso |
+|---|---|
+| `app_icon.svg` | Quadrado cheio: iOS e Android antigo |
+| `app_icon_desktop.svg` | Cantos arredondados com margem: Windows, macOS e janela do Linux |
+| `app_icon_foreground.svg` | Frente do ícone adaptável do Android (fundo `#2B7330`) |
+| `app_icon_monochrome.svg` | Ícone temático do Android 13+ |
+
+Ao mudar um SVG, exporte o PNG de 1024 × 1024 com o mesmo nome e rode `dart run flutter_launcher_icons` dentro de `app/`.

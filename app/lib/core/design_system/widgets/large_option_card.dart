@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
+import '../app_icons.dart';
 
 /// Opção grande e fácil de tocar: ícone, título e descrição.
 ///
@@ -70,7 +71,8 @@ class LargeOptionCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (selected) Icon(Icons.check_circle, color: foreground),
+                  if (selected)
+                    Icon(AppIcons.selected, color: foreground, fill: 1),
                 ],
               ),
             ),

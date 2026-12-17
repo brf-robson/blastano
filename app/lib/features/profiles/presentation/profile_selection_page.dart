@@ -11,6 +11,7 @@ import '../../appearance/presentation/widgets/text_size_controls.dart';
 import '../domain/user_profile.dart';
 import 'profile_controller.dart';
 import 'profile_visuals.dart';
+import '../../../core/design_system/app_icons.dart';
 
 /// Primeira tela: escolha de perfil, com botões grandes e textos claros.
 class ProfileSelectionPage extends ConsumerWidget {
@@ -39,10 +40,11 @@ class ProfileSelectionPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.spa_outlined,
-                    size: 56,
-                    color: theme.colorScheme.primary,
+                  Center(
+                    child: BrandMark(
+                      size: 72,
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(

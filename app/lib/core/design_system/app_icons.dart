@@ -1,0 +1,78 @@
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Ícones do Blastáno, num lugar só.
+///
+/// A família é o Material Symbols arredondado: traço macio e amigável,
+/// com eixos variáveis (peso, preenchimento e grau). Cada ícone sai
+/// vazado quando inativo e preenchido quando selecionado; o peso e o grau
+/// vêm do tema (mais grossos no alto contraste).
+///
+/// Use sempre estes nomes em vez de `Icons.*` ou `Symbols.*` direto, para
+/// que um mesmo conceito tenha sempre o mesmo desenho no app inteiro.
+abstract final class AppIcons {
+  // Perfil Membro.
+  static const serviceToday = Symbols.church_rounded;
+  static const bible = Symbols.menu_book_rounded;
+  static const notices = Symbols.campaign_rounded;
+
+  // Perfil Equipe.
+  static const repertoire = Symbols.library_music_rounded;
+  static const schedules = Symbols.calendar_month_rounded;
+  static const serviceOrder = Symbols.format_list_numbered_rounded;
+
+  // Perfil Técnico.
+  static const projectionBooth = Symbols.present_to_all_rounded;
+  static const settings = Symbols.tune_rounded;
+
+  // Perfis.
+  static const memberProfile = Symbols.group_rounded;
+  static const teamProfile = Symbols.queue_music_rounded;
+  static const technicianProfile = projectionBooth;
+  static const person = Symbols.person_rounded;
+
+  // Aparência e ações.
+  static const appearance = Symbols.contrast_rounded;
+  static const textSmaller = Symbols.text_decrease_rounded;
+  static const textLarger = Symbols.text_increase_rounded;
+  static const selected = Symbols.check_circle_rounded;
+
+  /// Peso do traço (100 a 700). Um pouco acima do padrão (400) para
+  /// leitura fácil; mais grosso no alto contraste.
+  static const weight = 500.0;
+  static const highContrastWeight = 600.0;
+
+  /// Grau: engrossa o traço sem mudar o tamanho (−25 a 200).
+  static const highContrastGrade = 200.0;
+}
+
+/// Marca do Blastáno: um broto saindo de um livro aberto ("Semeando a
+/// Palavra"; βλαστάνω = germinar, brotar).
+///
+/// Desenhada na mesma grade 24 × 24 dos ícones, segue a cor e o tamanho
+/// do [IconTheme] como um ícone comum.
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key, this.size, this.color, this.semanticLabel});
+
+  static const asset = 'assets/icons/blastano.svg';
+
+  final double? size;
+  final Color? color;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconTheme = IconTheme.of(context);
+    final side = size ?? iconTheme.size ?? 24;
+    final paint = color ?? iconTheme.color ?? const Color(0xFF000000);
+    return SvgPicture.asset(
+      asset,
+      width: side,
+      height: side,
+      colorFilter: ColorFilter.mode(paint, BlendMode.srcIn),
+      semanticsLabel: semanticLabel,
+      excludeFromSemantics: semanticLabel == null,
+    );
+  }
+}

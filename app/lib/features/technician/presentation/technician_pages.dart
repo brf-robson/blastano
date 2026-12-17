@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../../app/router/routes.dart';
+import '../../../core/design_system/app_icons.dart';
 import '../../../shared/widgets/adaptive_shell.dart';
 import '../../../shared/widgets/placeholder_page.dart';
 
@@ -9,33 +8,30 @@ const technicianDestinations = [
   ShellDestination(
     path: Routes.technicianBooth,
     label: 'Cabine',
-    icon: Icons.cast_outlined,
-    selectedIcon: Icons.cast,
+    icon: AppIcons.projectionBooth,
     page: PlaceholderPage(
       title: 'Cabine de projeção',
-      icon: Icons.cast_outlined,
+      icon: AppIcons.projectionBooth,
       message: 'Acervo, roteiro, prévia e ao vivo chegam na Fase 3.',
     ),
   ),
   ShellDestination(
     path: Routes.technicianBible,
     label: 'Bíblia',
-    icon: Icons.menu_book_outlined,
-    selectedIcon: Icons.menu_book,
+    icon: AppIcons.bible,
     page: PlaceholderPage(
       title: 'Bíblia',
-      icon: Icons.menu_book_outlined,
+      icon: AppIcons.bible,
       message: 'Busca e projeção de versículos.',
     ),
   ),
   ShellDestination(
     path: Routes.technicianSettings,
     label: 'Ajustes',
-    icon: Icons.tune_outlined,
-    selectedIcon: Icons.tune,
+    icon: AppIcons.settings,
     page: PlaceholderPage(
       title: 'Ajustes',
-      icon: Icons.tune_outlined,
+      icon: AppIcons.settings,
       message: 'Telas, temas e rede local.',
     ),
   ),

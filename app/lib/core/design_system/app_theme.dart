@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
+import 'app_icons.dart';
 
 /// Temas do Blastáno: Claro, Escuro (cabine técnica) e Alto Contraste.
 ///
@@ -77,6 +78,11 @@ abstract final class AppTheme {
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       scaffoldBackgroundColor: scheme.surface,
+      // Peso dos ícones (Material Symbols); mais grosso no alto contraste.
+      iconTheme: base.iconTheme.copyWith(
+        weight: highContrast ? AppIcons.highContrastWeight : AppIcons.weight,
+        grade: highContrast ? AppIcons.highContrastGrade : 0,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
@@ -130,6 +136,8 @@ abstract final class AppTheme {
                   color: states.contains(WidgetState.selected)
                       ? scheme.onPrimary
                       : scheme.onSurface,
+                  weight: AppIcons.highContrastWeight,
+                  grade: AppIcons.highContrastGrade,
                 ),
               )
             : null,
@@ -138,7 +146,11 @@ abstract final class AppTheme {
         labelType: NavigationRailLabelType.all,
         indicatorColor: highContrast ? scheme.primary : null,
         selectedIconTheme: highContrast
-            ? IconThemeData(color: scheme.onPrimary)
+            ? IconThemeData(
+                color: scheme.onPrimary,
+                weight: AppIcons.highContrastWeight,
+                grade: AppIcons.highContrastGrade,
+              )
             : null,
       ),
       dividerTheme: DividerThemeData(

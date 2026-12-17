@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../appearance_controller.dart';
+import '../../../../core/design_system/app_icons.dart';
 
 /// Botões A- e A+ que mudam o tamanho do texto do app inteiro.
 ///
@@ -25,7 +26,7 @@ class TextSizeControls extends ConsumerWidget {
           IconButton(
             key: const ValueKey('text-decrease'),
             tooltip: 'Diminuir texto (A-)',
-            icon: const Icon(Icons.text_decrease),
+            icon: const Icon(AppIcons.textSmaller),
             onPressed: settings.canDecreaseText
                 ? controller.decreaseText
                 : null,
@@ -47,7 +48,7 @@ class TextSizeControls extends ConsumerWidget {
           IconButton(
             key: const ValueKey('text-increase'),
             tooltip: 'Aumentar texto (A+)',
-            icon: const Icon(Icons.text_increase),
+            icon: const Icon(AppIcons.textLarger),
             onPressed: settings.canIncreaseText
                 ? controller.increaseText
                 : null,

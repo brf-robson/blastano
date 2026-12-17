@@ -5,6 +5,7 @@ import '../../../core/design_system/tokens.dart';
 import '../domain/appearance_settings.dart';
 import 'appearance_controller.dart';
 import 'widgets/text_size_controls.dart';
+import '../../../core/design_system/app_icons.dart';
 
 /// Botão "Aparência" da barra superior: abre os ajustes de texto e tema.
 class AppearanceButton extends StatelessWidget {
@@ -15,7 +16,7 @@ class AppearanceButton extends StatelessWidget {
     return IconButton(
       key: const ValueKey('appearance-button'),
       tooltip: 'Aparência: tamanho do texto e tema',
-      icon: const Icon(Icons.contrast),
+      icon: const Icon(AppIcons.appearance),
       onPressed: () => showAppearanceSheet(context),
     );
   }

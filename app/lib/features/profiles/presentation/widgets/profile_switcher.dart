@@ -6,6 +6,7 @@ import '../../../../app/router/routes.dart';
 import '../../domain/user_profile.dart';
 import '../profile_controller.dart';
 import '../profile_visuals.dart';
+import '../../../../core/design_system/app_icons.dart';
 
 /// Botão da barra superior para trocar de perfil sem sair da tela.
 ///
@@ -22,7 +23,7 @@ class ProfileSwitcher extends ConsumerWidget {
     return PopupMenuButton<String>(
       key: const ValueKey('profile-switcher'),
       tooltip: 'Trocar perfil',
-      icon: Icon(current?.icon ?? Icons.person_outline),
+      icon: Icon(current?.icon ?? AppIcons.person),
       onSelected: (value) {
         final profile = UserProfile.fromId(value);
         if (profile != null) {
