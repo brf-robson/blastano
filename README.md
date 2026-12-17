@@ -15,6 +15,48 @@ Ele atende três perfis (**Membro**, **Equipe/Louvor** e **Técnico/Projeção**
 📄 Plano completo: [docs/plano-de-desenvolvimento.md](docs/plano-de-desenvolvimento.md)
 🗺️ Roteiro resumido: [docs/roadmap.md](docs/roadmap.md)
 
+## Status
+
+✅ **Fase 1 (MVP 1) entregue**: base do app, design system acessível e Bíblia offline.
+🌱 **Próximo passo:** Fase 2, começando pela Etapa 2.1 (cadastro unificado de músicas).
+
+| Etapa | Situação | PR |
+|---|---|---|
+| 1.1 Setup, arquitetura e troca de perfis | ✅ Concluída | #22 |
+| 1.2 Design system acessível | ✅ Concluída | #24 |
+| Ícones novos do app | ✅ Concluído | #25 |
+| Build do Windows pelo GitHub Actions | ✅ Concluído | #23 |
+| 1.3 Motor bíblico offline (BLIVRE e JFAAL) | ✅ Concluída | #26 |
+| Feature flags, migrações versionadas e teste com usuários reais | ⏳ Em aberto (issues #19, #20, #17) | |
+
+## O que o app já faz
+
+![Tela de escolha de perfil](docs/img/tela-de-perfis.png)
+
+- **Três perfis no mesmo app**: Membro (Culto Hoje, Bíblia, Avisos), Equipe (Repertório, Escalas, Roteiro) e Técnico (Cabine, Bíblia, Ajustes). O perfil escolhido fica salvo e pode ser trocado a qualquer momento.
+- **Acessibilidade**: botões `A+`/`A-` (de 90% a 200% do texto), temas Claro, Escuro (cabine) e Alto Contraste, botões de no mínimo 56 px e contraste conferido por teste. Detalhes em [docs/design-system.md](docs/design-system.md).
+- **Bíblia offline**, sem precisar de internet:
+  - duas traduções livres incluídas: **Bíblia Livre** (BLIVRE) e **Almeida Atualizada Livre** (JFAAL);
+  - seletor em grade de livro, capítulo e versículo;
+  - comparador lado a lado de duas traduções;
+  - busca por referência (`Jo 3:16`, `sl 23`) ou por palavras, sem se importar com acentos;
+  - favoritos e anotações locais;
+  - o leitor lembra onde você parou.
+  Detalhes e licenças em [docs/biblia.md](docs/biblia.md).
+
+As abas de Culto Hoje, Avisos, Repertório, Escalas, Roteiro e Cabine ainda são telas de espera: ganham conteúdo nas Fases 2 a 4.
+
+## Baixar para Windows
+
+O GitHub Actions compila o app para Windows a cada mudança na `main`.
+
+1. Abra a aba **[Actions → Build Windows](../../actions/workflows/windows.yml)**.
+2. Clique na execução mais recente com ✅.
+3. Em **Artifacts**, baixe **blastano-windows** (arquivo .zip).
+4. Extraia o .zip numa pasta e abra **`blastano.exe`**. Mantenha os outros arquivos e a pasta `data` junto com o `.exe`.
+
+O arquivo fica disponível por 30 dias depois de cada build. Para gerar um novo a qualquer momento, use o botão **Run workflow** na mesma página. Por enquanto o app não é assinado, então o Windows pode mostrar o aviso do SmartScreen: clique em **Mais informações → Executar assim mesmo**.
+
 ## Pilares do produto
 
 | Pilar | Resumo |
@@ -29,7 +71,7 @@ Ele atende três perfis (**Membro**, **Equipe/Louvor** e **Técnico/Projeção**
 | Camada | Tecnologia |
 |---|---|
 | Frontend (Desktop + Mobile) | **Flutter (Dart)** |
-| Banco local (offline) | **SQLite** via Drift ou Isar |
+| Banco local (offline) | **SQLite** via Drift |
 | Rede local | **WebSockets + mDNS** |
 | Nuvem e autenticação | **Supabase** (PostgreSQL, Auth, Storage, Realtime) |
 | Gateway de IA | **Node.js/TypeScript** ou **Python FastAPI** |
@@ -56,7 +98,9 @@ Cada fase entrega um produto funcional e testável. O acompanhamento é feito pe
 | Pasta | Conteúdo |
 |---|---|
 | [`app/`](app/) | App Flutter (Windows, macOS, Linux, Android, iOS) |
-| [`docs/`](docs/) | Plano, roteiro, [arquitetura](docs/arquitetura.md) e [design system](docs/design-system.md) |
+| [`docs/`](docs/) | Plano, roteiro, [arquitetura](docs/arquitetura.md), [design system](docs/design-system.md) e [Bíblia](docs/biblia.md) |
+| [`tools/bible/`](tools/bible/) | Script que gera os pacotes das traduções da Bíblia |
+| [`.github/workflows/`](.github/workflows/) | Testes e build do Windows no GitHub Actions |
 
 Os serviços que vierem depois (ex.: o gateway de IA da Fase 5) ganham pastas próprias ao lado de `app/`.
 
@@ -72,6 +116,5 @@ flutter test             # testes
 flutter analyze          # análise estática
 ```
 
-## Status
+Os textos da Bíblia já vêm prontos em `app/assets/bible/`. Só é preciso rodar `tools/bible/build_bible_assets.py` para atualizar ou incluir uma tradução (veja [docs/biblia.md](docs/biblia.md)).
 
-🌱 Fase 1 em andamento: base do app e troca de perfis (Etapa 1.1) e design system acessível (Etapa 1.2) prontos.
