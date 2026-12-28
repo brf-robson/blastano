@@ -1,7 +1,7 @@
 # Roteiro do Blastáno
 Resumo das fases e etapas. Detalhes em [plano-de-desenvolvimento.md](plano-de-desenvolvimento.md). Acompanhe pelos Milestones e Issues do repositório.
 
-**Situação atual:** Fase 1 concluída. Próximo passo: Etapa 2.1.
+**Situação atual:** Fase 1 concluída. Etapa 2.1 em revisão. Próximo passo: Etapa 2.2.
 
 ## Fase 1 – Fundação, Design System e Núcleo Offline (MVP 1)
 
@@ -33,8 +33,11 @@ Resumo das fases e etapas. Detalhes em [plano-de-desenvolvimento.md](plano-de-de
 **Objetivo:** Integrar as funcionalidades de organização de culto e preparo da banda.
 
 ### Etapa 2.1 – Cadastro Unificado de Músicas
-- [ ] Modelo de música: Título, Artista, Tom Original, BPM, letra em blocos (Verso, Refrão, Ponte) e cifra sincronizada
-- [ ] Parser de cifras com transposição automática de tom (+1/-1 semitom) em tempo real
+- [x] Modelo de música: Título, Artista, Tom Original, BPM, letra em blocos (Verso, Refrão, Ponte) e cifra sincronizada
+- [x] Parser de cifras com transposição automática de tom (+1/-1 semitom) em tempo real
+- [x] Colar cifra com acordes na linha de cima, escolher o tom direto e mostrar só a letra (extra)
+
+Detalhes em [musicas.md](musicas.md).
 
 ### Etapa 2.2 – Roteiro de Culto (Setlist) e Escalas
 - [ ] Fluxo de montagem de culto: ordem das músicas, leituras bíblicas, avisos e pregação
