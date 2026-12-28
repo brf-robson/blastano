@@ -1,0 +1,2 @@
+# O drift_dev compara os esquemas como texto: com CRLF, acusa mudança que não houve.
+app/drift_schemas/**/*.json text eol=lf

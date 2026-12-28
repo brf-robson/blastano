@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          databases:
+            songs_database: lib/features/songs/data/songs_database.dart
+            bible_database: lib/features/bible/data/bible_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

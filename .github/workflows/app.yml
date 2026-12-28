@@ -3,23 +3,72 @@ name: App Flutter
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/app.yml']
+    paths: ['app/**', '.gitattributes', '.github/workflows/app.yml']
   pull_request:
-    paths: ['app/**', '.github/workflows/app.yml']
+    paths: ['app/**', '.gitattributes', '.github/workflows/app.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   analyze-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
+          flutter-version: '3.50.4'
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Esquemas já publicados não mudam
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only --no-renames --diff-filter=MD HEAD^1 HEAD -- drift_schemas)
+          if [ -n "$changed" ]; then
+            echo "::error::Esquema já publicado foi alterado ou apagado. Suba o schemaVersion."
+            echo "$changed"
+            exit 1
+          fi
+          echo "Comparado: $(git rev-parse HEAD^1) -> $(git rev-parse HEAD)"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: '3.50.4'
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run build_runner build
+      - run: dart run drift_dev make-migrations
+      - name: Código gerado e esquemas em dia
+        run: |
+          if [ -n "$(git status --porcelain -- lib drift_schemas test/drift)" ]; then
+            echo "::error::Rode build_runner e make-migrations e versione o resultado."
+            git status --short -- lib drift_schemas test/drift
+            git diff -- lib drift_schemas test/drift
+            exit 1
+          fi
