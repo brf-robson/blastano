@@ -3,27 +3,45 @@ name: Build Windows
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/windows.yml']
+    paths: ['app/**', '!app/test/**', '!app/drift_schemas/**', '.github/workflows/windows.yml']
   pull_request:
-    paths: ['app/**', '.github/workflows/windows.yml']
+    paths: ['app/**', '!app/test/**', '!app/drift_schemas/**', '.github/workflows/windows.yml']
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-windows:
     runs-on: windows-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
-          cache: true
+          flutter-version: '3.50.4'
+          cache: false
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: pub-windows-${{ hashFiles('app/pubspec.lock') }}
+          restore-keys: pub-windows-
       - run: flutter config --enable-windows-desktop
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - run: flutter build windows --release
-      - uses: actions/upload-artifact@v4
+      # Em PR o build só compila: quem baixa o app deve receber apenas o que já está na main.
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: github.ref == 'refs/heads/main'
         with:
           name: blastano-windows
           path: app/build/windows/x64/runner/Release/
