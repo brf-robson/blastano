@@ -57,11 +57,11 @@ As abas de Culto Hoje, Avisos, Escalas, Roteiro e Cabine ainda são telas de esp
 O GitHub Actions compila o app para Windows a cada mudança na `main`.
 
 1. Abra a aba **[Actions → Build Windows](../../actions/workflows/windows.yml)**.
-2. Clique na execução mais recente com ✅.
+2. No filtro **Branch**, escolha **`main`** e clique na execução mais recente com ✅. Baixe só de execuções da `main`: as de pull request testam código ainda não aprovado.
 3. Em **Artifacts**, baixe **blastano-windows** (arquivo .zip).
 4. Extraia o .zip numa pasta e abra **`blastano.exe`**. Mantenha os outros arquivos e a pasta `data` junto com o `.exe`.
 
-O arquivo fica disponível por 30 dias depois de cada build. Para gerar um novo a qualquer momento, use o botão **Run workflow** na mesma página. Por enquanto o app não é assinado, então o Windows pode mostrar o aviso do SmartScreen: clique em **Mais informações → Executar assim mesmo**.
+O arquivo fica disponível por 30 dias depois de cada build. Para gerar um novo a qualquer momento, use o botão **Run workflow** na mesma página, com a branch `main` selecionada. Por enquanto o app não é assinado, então o Windows pode mostrar o aviso do SmartScreen: clique em **Mais informações → Executar assim mesmo**.
 
 ## Pilares do produto
 
