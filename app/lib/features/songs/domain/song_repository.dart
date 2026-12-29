@@ -7,10 +7,10 @@ abstract interface class SongRepository {
   Stream<List<SongSummary>> watchSongs({String query = ''});
 
   /// Música completa, ou `null` se foi apagada.
-  Stream<Song?> watchSong(int id);
+  Stream<Song?> watchSong(String id);
 
-  /// Cria (sem id) ou atualiza a música. Devolve o id.
-  Future<int> save(Song song);
+  /// Cria (sem id) ou atualiza a música. Devolve o id, um UUID.
+  Future<String> save(Song song);
 
-  Future<void> delete(int id);
+  Future<void> delete(String id);
 }

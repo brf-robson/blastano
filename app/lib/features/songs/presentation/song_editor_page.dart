@@ -15,7 +15,7 @@ import 'songs_providers.dart';
 /// Depois de cadastrar uma música nova, já abre a música salva.
 Future<void> editSong(BuildContext context, {Song? song}) async {
   final navigator = Navigator.of(context, rootNavigator: true);
-  final id = await navigator.push<int>(
+  final id = await navigator.push<String>(
     MaterialPageRoute(
       fullscreenDialog: true,
       builder: (_) => SongEditorPage(song: song),

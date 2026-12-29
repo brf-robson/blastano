@@ -36,7 +36,7 @@ Future<void> _openRepertoire(
   );
 }
 
-Future<int> _seed(WidgetTester tester) async {
+Future<String> _seed(WidgetTester tester) async {
   final container = ProviderScope.containerOf(
     tester.element(find.byType(Scaffold).first),
   );

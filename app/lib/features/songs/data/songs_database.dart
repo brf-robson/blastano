@@ -2,12 +2,16 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'songs_migration.dart';
+
 part 'songs_database.g.dart';
 
 /// Músicas do repertório.
 @DataClassName('SongRow')
 class Songs extends Table {
-  IntColumn get id => integer().autoIncrement()();
+  /// UUID v4 em texto: não se repete entre aparelhos, o que a
+  /// sincronização da Etapa 2.3 exige.
+  TextColumn get id => text()();
   TextColumn get title => text()();
   TextColumn get artist => text().withDefault(const Constant(''))();
 
@@ -22,13 +26,16 @@ class Songs extends Table {
   TextColumn get sortKey => text()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 /// Blocos da letra (Verso, Refrão…), na ordem de [position].
 @DataClassName('SongSectionRow')
 class SongSections extends Table {
-  IntColumn get songId =>
-      integer().references(Songs, #id, onDelete: KeyAction.cascade)();
+  TextColumn get songId =>
+      text().references(Songs, #id, onDelete: KeyAction.cascade)();
   IntColumn get position => integer()();
   TextColumn get type => text()();
 
@@ -58,12 +65,8 @@ class SongsDatabase extends _$SongsDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(
-    beforeOpen: (details) async {
-      await customStatement('PRAGMA foreign_keys = ON');
-    },
-  );
+  MigrationStrategy get migration => songsMigration(this);
 }

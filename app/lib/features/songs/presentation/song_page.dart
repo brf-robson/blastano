@@ -11,7 +11,7 @@ import 'songs_providers.dart';
 import 'widgets/chord_sheet_view.dart';
 
 /// Abre a música para leitura, com transposição.
-Future<void> openSong(BuildContext context, int id) => Navigator.of(
+Future<void> openSong(BuildContext context, String id) => Navigator.of(
   context,
   rootNavigator: true,
 ).push(MaterialPageRoute<void>(builder: (_) => SongPage(songId: id)));
@@ -20,7 +20,7 @@ Future<void> openSong(BuildContext context, int id) => Navigator.of(
 class SongPage extends ConsumerWidget {
   const SongPage({super.key, required this.songId});
 
-  final int songId;
+  final String songId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

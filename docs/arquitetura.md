@@ -9,7 +9,7 @@ Decisões da Etapa 1.1 (issue #1). Valem para todo o app Flutter em [`app/`](../
 | Estado e injeção de dependências | [Riverpod](https://riverpod.dev) | Sem `BuildContext` para ler estado, fácil de testar com overrides. |
 | Rotas | [go_router](https://pub.dev/packages/go_router) | Rotas por URL, redirecionamento (guarda de perfil) e abas com estado (`StatefulShellRoute`). |
 | Preferências locais | shared_preferences | Guarda o perfil escolhido no dispositivo. |
-| Banco local | Drift (SQLite) | Bíblia offline e marcações (Etapa 1.3, ver [biblia.md](biblia.md)); repertório de músicas num arquivo próprio (Etapa 2.1, ver [musicas.md](musicas.md)). |
+| Banco local | Drift (SQLite) | Bíblia offline e marcações (Etapa 1.3, ver [biblia.md](biblia.md)); repertório de músicas num arquivo próprio (Etapa 2.1, ver [musicas.md](musicas.md)). Esquemas versionados, ver [Migrações dos bancos](#migrações-dos-bancos). |
 
 ## Pastas (feature-first + camadas limpas)
 
@@ -35,6 +35,23 @@ Regras:
 - `domain/` não importa nada de `data/` nem de `presentation/`.
 - `presentation/` fala com `data/` só por providers que expõem o contrato do `domain/`.
 - Uma feature não importa o interior de outra; o que for comum sobe para `shared/` ou `core/`.
+
+## Migrações dos bancos
+
+Cada banco Drift tem versão própria (`schemaVersion`) e o esquema de cada versão fica em `app/drift_schemas/`. Um esquema já publicado não muda: o CI barra. Para alterar tabelas:
+
+1. Mude as tabelas e suba o `schemaVersion`.
+2. Em `app/`, rode `dart run build_runner build` e `dart run drift_dev make-migrations`, e versione o que for gerado (`*.g.dart`, `*.steps.dart`, `drift_schemas/` e `test/drift/`).
+3. Escreva o passo da migração e testes com dados inventados, incluindo falha no meio.
+
+Regras, seguidas pelo banco de músicas (`songs_migration.dart`):
+
+- copiar o banco antes e só apagar a cópia depois do sucesso;
+- rodar os passos e gravar a versão numa transação única, com `foreign_keys` desligado antes dela e religado no fim;
+- conferir contagens e chaves estrangeiras antes de confirmar, com exceções e não `assert`;
+- recusar banco mais novo que o app, sem gravar nada.
+
+O banco da Bíblia ainda está na versão 1, sem migração.
 
 ## Perfis e roteamento
 

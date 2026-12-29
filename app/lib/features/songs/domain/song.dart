@@ -45,8 +45,8 @@ class Song {
     this.updatedAt,
   });
 
-  /// Nulo enquanto não foi salva.
-  final int? id;
+  /// UUID da música; nulo enquanto não foi salva.
+  final String? id;
   final String title;
   final String artist;
 
@@ -77,7 +77,7 @@ class Song {
     ];
   }
 
-  Song copyWith({int? id, DateTime? updatedAt}) => Song(
+  Song copyWith({String? id, DateTime? updatedAt}) => Song(
     id: id ?? this.id,
     title: title,
     artist: artist,
@@ -98,7 +98,7 @@ class SongSummary {
     this.bpm,
   });
 
-  final int id;
+  final String id;
   final String title;
   final String artist;
   final MusicalKey? originalKey;
