@@ -9,6 +9,7 @@ import '../domain/song.dart';
 import 'song_editor_page.dart';
 import 'songs_providers.dart';
 import 'widgets/chord_sheet_view.dart';
+import 'widgets/songs_error_view.dart';
 
 /// Abre a música para leitura, com transposição.
 Future<void> openSong(BuildContext context, String id) => Navigator.of(
@@ -42,8 +43,9 @@ class SongPage extends ConsumerWidget {
       body: switch (song) {
         AsyncData(:final value?) => _SongBody(song: value),
         AsyncData() => const Center(child: Text('Esta música foi apagada.')),
-        AsyncError() => const Center(
-          child: Text('Não foi possível abrir a música.'),
+        AsyncError(:final error) => SongsErrorView(
+          title: 'Não foi possível abrir a música.',
+          error: error,
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },

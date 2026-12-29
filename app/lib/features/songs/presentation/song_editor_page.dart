@@ -7,6 +7,7 @@ import '../../../core/design_system/tokens.dart';
 import '../domain/chord.dart';
 import '../domain/chord_sheet.dart';
 import '../domain/song.dart';
+import '../domain/song_repository.dart';
 import 'song_page.dart';
 import 'songs_providers.dart';
 
@@ -60,6 +61,7 @@ class _SongEditorPageState extends ConsumerState<SongEditorPage> {
     ],
   ];
   bool _saving = false;
+  bool _failed = false;
 
   bool get _editing => widget.song?.id != null;
 
@@ -74,9 +76,41 @@ class _SongEditorPageState extends ConsumerState<SongEditorPage> {
     super.dispose();
   }
 
+  /// Grava com [action]. Se falhar, avisa com [failure], mantém a tela como
+  /// está e devolve `null`.
+  Future<T?> _write<T extends Object>(
+    Future<T> Function(SongRepository repository) action, {
+    required String failure,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    // A falha pode ter sido na abertura do banco: tentar de novo o reabre.
+    if (_failed) reopenSongsDatabase(ref);
+    setState(() {
+      _saving = true;
+      _failed = false;
+    });
+    try {
+      return await action(ref.read(songRepositoryProvider));
+    } on Object {
+      // O repositório já registrou a causa.
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _failed = true;
+        });
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(failure),
+            duration: const Duration(seconds: 10),
+          ),
+        );
+      }
+      return null;
+    }
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    setState(() => _saving = true);
     final song = Song(
       id: widget.song?.id,
       title: _title.text.trim(),
@@ -92,8 +126,13 @@ class _SongEditorPageState extends ConsumerState<SongEditorPage> {
             ),
       ],
     );
-    final id = await ref.read(songRepositoryProvider).save(song);
-    if (mounted) Navigator.of(context).pop(id);
+    final id = await _write(
+      (repository) => repository.save(song),
+      failure:
+          'Não foi possível salvar. O que você preencheu continua aqui. '
+          'Tente de novo.',
+    );
+    if (id != null && mounted) Navigator.of(context).pop(id);
   }
 
   Future<void> _delete() async {
@@ -117,9 +156,17 @@ class _SongEditorPageState extends ConsumerState<SongEditorPage> {
         ],
       ),
     );
-    if (confirmed != true) return;
-    await ref.read(songRepositoryProvider).delete(widget.song!.id!);
-    if (mounted) Navigator.of(context).pop();
+    if (confirmed != true || !mounted) return;
+    final deleted = await _write(
+      (repository) async {
+        await repository.delete(widget.song!.id!);
+        return true;
+      },
+      failure:
+          'Não foi possível apagar. A música e o que você preencheu continuam '
+          'aqui. Tente de novo.',
+    );
+    if (deleted != null && mounted) Navigator.of(context).pop();
   }
 
   void _move(int index, int offset) => setState(() {

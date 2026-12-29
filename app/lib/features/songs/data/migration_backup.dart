@@ -2,18 +2,8 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 
-/// Falha ao abrir ou atualizar o banco do repertório, com texto para a tela.
-class SongsDatabaseException implements Exception {
-  const SongsDatabaseException(this.message, [this.cause]);
-
-  final String message;
-
-  /// Erro original, para diagnóstico. Não aparece em [toString].
-  final Object? cause;
-
-  @override
-  String toString() => message;
-}
+import '../domain/songs_database_exception.dart';
+import 'songs_errors.dart';
 
 /// Cópia do arquivo do banco, feita antes de uma migração.
 ///
@@ -55,10 +45,12 @@ class MigrationBackup {
       _partial.renameSync(file.path);
     } on Object catch (error) {
       _tryDelete(_partial);
+      logSongsFailure('cópia antes da migração', error);
       throw SongsDatabaseException(
         'Não foi possível fazer a cópia de segurança do repertório, então ele '
-        'não foi atualizado. Nenhuma música foi perdida. Confira se há espaço '
-        'livre no aparelho e abra o app de novo.',
+        'não foi atualizado. As músicas continuam guardadas. '
+        '${isOutOfSpace(error) ? 'Falta espaço livre no aparelho: libere '
+                  'espaço e tente de novo.' : 'Tente de novo.'}',
         error,
       );
     }
@@ -73,14 +65,16 @@ class MigrationBackup {
     _tryDelete(file);
   }
 
-  /// Guarda a cópia com outro nome quando o banco acaba de ser criado vazio.
+  /// Guarda as cópias com outro nome quando o banco está sem músicas.
   ///
-  /// Nesse caso o banco original sumiu e a cópia pode ser o único registro
-  /// das músicas: [discard] não pode apagá-la na próxima abertura.
+  /// Nesse caso o banco original sumiu e a cópia, mesmo a parcial, pode ser o
+  /// único registro das músicas: [create] e [discard] não podem apagá-la.
   void keepAsOrphan() {
-    if (!file.existsSync()) return;
     final stamp = DateTime.now().millisecondsSinceEpoch;
-    file.renameSync('${file.path}-$stamp');
+    if (file.existsSync()) file.renameSync('${file.path}-$stamp');
+    if (_partial.existsSync()) {
+      _partial.renameSync('${file.path}-parcial-$stamp');
+    }
   }
 
   Future<void> _verify(int version) async {
@@ -91,12 +85,14 @@ class MigrationBackup {
 
       if (await value('PRAGMA copia.user_version') != version ||
           await value('PRAGMA copia.quick_check(1)') != 'ok') {
-        throw StateError('A cópia do banco está incompleta.');
+        throw const SongsCheckException('A cópia do banco está incompleta.');
       }
       for (final table in ['songs', 'song_sections']) {
         if (await value('SELECT COUNT(*) FROM copia.$table') !=
             await value('SELECT COUNT(*) FROM main.$table')) {
-          throw StateError('A cópia não tem todas as linhas de $table.');
+          throw SongsCheckException(
+            'A cópia não tem todas as linhas de $table.',
+          );
         }
       }
     } finally {

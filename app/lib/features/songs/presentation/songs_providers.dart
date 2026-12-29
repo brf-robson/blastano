@@ -13,6 +13,13 @@ final songsDatabaseProvider = Provider<SongsDatabase>((ref) {
   return db;
 });
 
+/// Fecha o banco e abre outra vez, e com ele as listas e músicas na tela.
+///
+/// O Drift guarda o erro de abertura e o devolve a cada consulta: repetir só
+/// a consulta falharia sempre, mesmo com a causa já resolvida.
+void reopenSongsDatabase(WidgetRef ref) =>
+    ref.invalidate(songsDatabaseProvider);
+
 final songRepositoryProvider = Provider<SongRepository>(
   (ref) => DriftSongRepository(ref.watch(songsDatabaseProvider)),
 );

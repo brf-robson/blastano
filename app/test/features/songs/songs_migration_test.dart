@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:blastano/features/songs/data/drift_song_repository.dart';
-import 'package:blastano/features/songs/data/migration_backup.dart';
 import 'package:blastano/features/songs/data/songs_database.dart';
 import 'package:blastano/features/songs/domain/song.dart';
+import 'package:blastano/features/songs/domain/songs_database_exception.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -301,7 +301,7 @@ void main() {
 
       await expectLater(
         withApp(listSongs, interceptor: fail),
-        failsWith('Não foi possível fazer a cópia de segurança'),
+        failsWith('Falta espaço livre no aparelho'),
       );
       expect(fail.happened, isTrue);
       expect(file.readAsBytesSync(), before);
@@ -319,7 +319,17 @@ void main() {
       Directory('${backup.path}.tmp').createSync();
       await expectLater(
         withApp(listSongs),
-        failsWith('Não foi possível fazer a cópia de segurança'),
+        throwsA(
+          isA<SongsDatabaseException>().having(
+            (e) => e.message,
+            'mensagem',
+            allOf(
+              contains('Não foi possível fazer a cópia de segurança'),
+              contains('As músicas continuam guardadas'),
+              isNot(contains('espaço')),
+            ),
+          ),
+        ),
       );
       expect(file.readAsBytesSync(), before);
       expect(backup.existsSync(), isFalse);
@@ -366,6 +376,116 @@ void main() {
         File('${dir.path}/${kept.single}').readAsStringSync(),
         'único registro',
       );
+    });
+
+    test('se o banco sumiu, a cópia parcial também é guardada', () async {
+      File('${backup.path}.tmp').writeAsStringSync('cópia pela metade');
+      await withApp(listSongs);
+      await withApp(listSongs);
+      final kept = files().where((f) => f.contains('.copia-migracao-parcial-'));
+      expect(
+        File('${dir.path}/${kept.single}').readAsStringSync(),
+        'cópia pela metade',
+      );
+    });
+  });
+
+  // A versão 1 do app criava as tabelas e só depois gravava a versão. Se
+  // parasse entre as duas coisas, o arquivo ficava com a versão 0.
+  group('tabelas da versão 1 com a versão 0 gravada', () {
+    void run(String sql) => sqlite3.open(file.path)
+      ..execute(sql)
+      ..close();
+
+    Future<void> expectUsable({required int songs}) async {
+      await withApp((db) async {
+        expect(await listSongs(db), hasLength(songs));
+        final repository = DriftSongRepository(db);
+        final id = await repository.save(
+          const Song(
+            title: 'Nova',
+            sections: [SongSection(type: SectionType.verse, content: 'x')],
+          ),
+        );
+        expect(id, matches(uuidV4));
+        expect((await repository.watchSong(id).first)!.sections, hasLength(1));
+      });
+      expect(version(file), 2);
+      expect(
+        query(file, "SELECT type FROM pragma_table_info('songs') LIMIT 1"),
+        [
+          ['TEXT'],
+        ],
+      );
+    }
+
+    test('sem músicas: fica com id em texto e aceita músicas', () async {
+      await createV1(withData: false);
+      run('PRAGMA user_version = 0');
+      await expectUsable(songs: 0);
+      expect(files(), ['musicas.sqlite']);
+    });
+
+    test('só a primeira tabela criada: completa e aceita músicas', () async {
+      await createV1(withData: false);
+      run('PRAGMA user_version = 0; DROP TABLE song_sections');
+      await expectUsable(songs: 0);
+    });
+
+    test('com músicas: todas continuam lá, com os blocos', () async {
+      await createV1();
+      run('PRAGMA user_version = 0');
+      await withApp((db) async {
+        final repository = DriftSongRepository(db);
+        final songs = await repository.watchSongs().first;
+        expect(songs.map((s) => s.title), ['Sem Letra', 'Semente']);
+        final song = (await repository.watchSong(songs.last.id).first)!;
+        expect(song.sections.map((s) => s.content), [
+          '[G]Lança a semente',
+          '[C]Brota',
+        ]);
+      });
+      expect(files(), ['musicas.sqlite'], reason: 'a cópia é apagada no fim');
+      await expectUsable(songs: 2);
+    });
+
+    test('com músicas e falha no meio: nada muda e a cópia fica', () async {
+      await createV1();
+      run('PRAGMA user_version = 0');
+      final before = file.readAsBytesSync();
+      final fail = _Fail('DROP TABLE song_id_map');
+      await expectLater(
+        withApp(listSongs, interceptor: fail),
+        failsWith('Não foi possível atualizar o repertório'),
+      );
+      expect(fail.happened, isTrue);
+      expect(file.readAsBytesSync(), before);
+      expect(query(backup, 'SELECT COUNT(*) FROM songs'), [
+        [2],
+      ]);
+      await expectUsable(songs: 2);
+    });
+
+    test('sem músicas, uma cópia antiga é guardada com outro nome', () async {
+      await createV1(withData: false);
+      run('PRAGMA user_version = 0');
+      backup.writeAsStringSync('único registro');
+      await expectUsable(songs: 0);
+      final kept = files().where((f) => f.contains('.copia-migracao-'));
+      expect(
+        File('${dir.path}/${kept.single}').readAsStringSync(),
+        'único registro',
+      );
+    });
+
+    test('formato desconhecido é recusado sem gravar nada', () async {
+      run(
+        'CREATE TABLE songs (id INTEGER PRIMARY KEY); '
+        'CREATE TABLE song_sections (song_id TEXT)',
+      );
+      final before = file.readAsBytesSync();
+      await expectLater(withApp(listSongs), failsWith('Nada foi alterado'));
+      expect(file.readAsBytesSync(), before);
     });
   });
 }

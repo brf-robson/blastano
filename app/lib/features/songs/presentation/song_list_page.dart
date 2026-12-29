@@ -7,6 +7,7 @@ import '../domain/song.dart';
 import 'song_editor_page.dart';
 import 'song_page.dart';
 import 'songs_providers.dart';
+import 'widgets/songs_error_view.dart';
 
 /// Repertório: lista e busca de músicas, com botão para cadastrar.
 class SongListPage extends ConsumerStatefulWidget {
@@ -60,8 +61,9 @@ class _SongListPageState extends ConsumerState<SongListPage> {
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, i) => _SongTile(song: value[i]),
               ),
-              AsyncError(:final error) => Center(
-                child: Text('Não foi possível abrir o repertório.\n$error'),
+              AsyncError(:final error) => SongsErrorView(
+                title: 'Não foi possível abrir o repertório.',
+                error: error,
               ),
               _ => const Center(child: CircularProgressIndicator()),
             },
