@@ -1,10 +1,13 @@
 import 'package:drift/drift.dart';
 
+import '../../../shared/database/original_error.dart';
 import '../domain/chord.dart';
 import '../domain/song.dart';
 import '../domain/song_repository.dart';
+import '../domain/songs_database_exception.dart';
 import 'song_id.dart';
 import 'songs_database.dart';
+import 'songs_errors.dart';
 
 /// [SongRepository] sobre o banco SQLite local.
 class DriftSongRepository implements SongRepository {
@@ -13,7 +16,31 @@ class DriftSongRepository implements SongRepository {
   final SongsDatabase _db;
 
   @override
-  Stream<List<SongSummary>> watchSongs({String query = ''}) {
+  Stream<List<SongSummary>> watchSongs({String query = ''}) =>
+      _watchSongs(query).handleError(_rethrowOriginal);
+
+  @override
+  Stream<Song?> watchSong(String id) =>
+      _watchSong(id).handleError(_rethrowOriginal);
+
+  @override
+  Future<String> save(Song song) => _save(song).onError(_rethrowOriginal);
+
+  @override
+  Future<void> delete(String id) => _delete(id).onError(_rethrowOriginal);
+
+  /// Entrega o erro sem o embrulho do Drift, para a tela reconhecer
+  /// [SongsDatabaseException]. Os outros erros vão para o registro; os dela
+  /// já foram registrados onde aconteceram.
+  static Never _rethrowOriginal(Object error, StackTrace stackTrace) {
+    final original = originalError(error);
+    if (original is! SongsDatabaseException) {
+      logSongsFailure('leitura ou gravação', original);
+    }
+    Error.throwWithStackTrace(original, stackTrace);
+  }
+
+  Stream<List<SongSummary>> _watchSongs(String query) {
     final words = foldText(query).split(' ').where((w) => w.isNotEmpty);
     final select = _db.select(_db.songs)
       ..orderBy([(s) => OrderingTerm.asc(s.sortKey)]);
@@ -36,8 +63,7 @@ class DriftSongRepository implements SongRepository {
     );
   }
 
-  @override
-  Stream<Song?> watchSong(String id) {
+  Stream<Song?> _watchSong(String id) {
     final song = (_db.select(
       _db.songs,
     )..where((s) => s.id.equals(id))).watchSingleOrNull();
@@ -65,8 +91,7 @@ class DriftSongRepository implements SongRepository {
     });
   }
 
-  @override
-  Future<String> save(Song song) => _db.transaction(() async {
+  Future<String> _save(Song song) => _db.transaction(() async {
     final now = DateTime.now();
     final title = song.title.trim();
     final artist = song.artist.trim();
@@ -108,8 +133,7 @@ class DriftSongRepository implements SongRepository {
     return id;
   });
 
-  @override
-  Future<void> delete(String id) =>
+  Future<void> _delete(String id) =>
       (_db.delete(_db.songs)..where((s) => s.id.equals(id))).go();
 
   static String _escapeLike(String text) =>
