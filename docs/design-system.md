@@ -27,7 +27,9 @@ Decisões da Etapa 1.2 (issue #2). Código em [`app/lib/core/design_system/`](..
 | Alto contraste | Baixa visão: preto, branco e amarelo, bordas de 2 px em cartões, botões e barras | 7:1 (WCAG AAA) |
 | Igual ao aparelho | Segue claro/escuro do sistema e usa o alto contraste se o aparelho pedir | — |
 
-O teste `test/core/contrast_test.dart` calcula o contraste dos pares texto/fundo de cada tema e falha se algum ficar abaixo do mínimo.
+O teste `test/core/contrast_test.dart` calcula o contraste dos pares texto/fundo de cada tema e falha se algum ficar abaixo do mínimo. Ele confere a paleta inteira e também as cores que os componentes mostram na tela: cartões, botões, campos, diálogos, folhas, avisos e seletores de data e de hora. Ficam de fora os elementos desativados, que a WCAG dispensa, e as bordas.
+
+O mês e as setas do calendário usam `onSurfaceVariant` (`datePickerTheme.subHeaderForegroundColor`), porque a cor padrão do Material não atinge o mínimo no Claro nem no Alto contraste.
 
 ## Medidas (`tokens.dart`)
 
@@ -45,6 +47,15 @@ Use os tokens em vez de números soltos.
 | `AppearanceButton` / `AppearanceSheet` | `features/appearance/presentation/` | Ajustes de texto e tema. |
 | `AdaptiveShell` | `shared/widgets/` | Moldura de cada perfil. |
 | `PlaceholderPage` | `shared/widgets/` | Tela provisória que rola com texto grande. |
+| `NoticeCard` | `shared/widgets/` | Aviso fixo dentro do conteúdo: ícone, texto e ações opcionais. Rola com a tela e não tem botão de fechar. |
+| `MessageView` | `shared/widgets/` | Mensagem no centro da tela para carregando, vazio ou erro, com ação opcional ("Tentar de novo"). |
+| `pickDate` / `pickTime` | `shared/widgets/date_time_pickers.dart` | Seletores de data e de hora. Use no lugar de `showDatePicker` e `showTimePicker`. |
+
+## Idioma, data e hora
+
+- O app fica sempre em português do Brasil, seja qual for o idioma do aparelho, e a hora é sempre em 24 h. Isso inclui os seletores e os rótulos automáticos, como "Voltar".
+- Com texto acima de 130%, ou acima de 100% em telas com menos de 360 px de largura, `pickDate` e `pickTime` abrem só com campos de digitação. O calendário e o relógio do Flutter não cabem: "11" vira "1" e as horas ficam umas sobre as outras.
+- Dentro dos seletores, o texto cresce até 200%.
 
 ## Navegação do Membro
 
@@ -57,7 +68,7 @@ Use os tokens em vez de números soltos.
 ![Ícones antes e depois](img/icones-antes-depois.png)
 
 - **Família:** Material Symbols arredondado (pacote `material_symbols_icons`), no lugar do Material Icons antigo. Traço macio, mesmo desenho em todas as plataformas.
-- **Um nome por conceito:** use `AppIcons` (`core/design_system/app_icons.dart`), nunca `Icons.*` ou `Symbols.*` direto. Ex.: `AppIcons.serviceToday` (igreja), `AppIcons.bible` (livro aberto), `AppIcons.notices` (megafone), `AppIcons.projectionBooth` (enviar para a tela).
+- **Um nome por conceito:** use `AppIcons` (`core/design_system/app_icons.dart`), nunca `Icons.*` ou `Symbols.*` direto. Ex.: `AppIcons.serviceToday` (igreja), `AppIcons.bible` (livro aberto), `AppIcons.notices` (megafone), `AppIcons.sermon` (pessoa falando, para Pregação), `AppIcons.projectionBooth` (enviar para a tela).
 - **Estado:** a aba inativa mostra o ícone vazado; a selecionada, o mesmo ícone preenchido (`fill: 1`). `ShellDestination` recebe só `icon`.
 - **Peso:** 500 (um pouco acima do padrão 400) para leitura fácil; no alto contraste, peso 600 e grau 200, que engrossam o traço sem mudar o tamanho.
 - **Marca:** `BrandMark` desenha o broto saindo do livro aberto (`assets/icons/blastano.svg`, grade 24 × 24, uma cor só, segue o `IconTheme`).

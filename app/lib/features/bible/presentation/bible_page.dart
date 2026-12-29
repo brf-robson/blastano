@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design_system/app_icons.dart';
 import '../../../core/design_system/tokens.dart';
+import '../../../shared/widgets/message_view.dart';
 import '../domain/bible_translation.dart';
 import '../domain/verse.dart';
 import 'bible_marks_page.dart';
@@ -25,17 +26,17 @@ class BiblePage extends ConsumerWidget {
       AsyncData(:final value) when value.isNotEmpty => _BibleReader(
         translations: value,
       ),
-      AsyncData() => const _Message(
+      AsyncData() => const MessageView(
         text: 'Nenhuma tradução da Bíblia instalada.',
       ),
-      AsyncError() => _Message(
+      AsyncError() => MessageView(
         text: 'Não foi possível abrir a Bíblia.',
         action: FilledButton(
           onPressed: () => ref.invalidate(bibleTranslationsProvider),
           child: const Text('Tentar de novo'),
         ),
       ),
-      _ => const _Message(
+      _ => const MessageView(
         text: 'Preparando a Bíblia para leitura sem internet…',
         busy: true,
       ),
@@ -321,7 +322,7 @@ class _ChapterView extends ConsumerWidget {
     };
 
     if (main.hasError || (other?.hasError ?? false)) {
-      return const _Message(text: 'Não foi possível ler este capítulo.');
+      return const MessageView(text: 'Não foi possível ler este capítulo.');
     }
     final verses = main.value;
     final otherVerses = other?.value;
@@ -802,38 +803,5 @@ class _NoteDialogState extends State<_NoteDialog> {
         child: const Text('Salvar'),
       ),
     ],
-  );
-}
-
-class _Message extends StatelessWidget {
-  const _Message({required this.text, this.action, this.busy = false});
-
-  final String text;
-  final Widget? action;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (busy) ...[
-            const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          if (action != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            action!,
-          ],
-        ],
-      ),
-    ),
   );
 }

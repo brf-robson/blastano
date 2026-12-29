@@ -21,6 +21,7 @@ abstract final class AppIcons {
   static const repertoire = Symbols.library_music_rounded;
   static const schedules = Symbols.calendar_month_rounded;
   static const serviceOrder = Symbols.format_list_numbered_rounded;
+  static const sermon = Symbols.record_voice_over_rounded;
 
   // Perfil Técnico.
   static const projectionBooth = Symbols.present_to_all_rounded;
