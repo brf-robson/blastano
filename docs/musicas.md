@@ -46,7 +46,20 @@ Fundamental (`C` a `B`, com `#`/`b` ou `♯`/`♭`), qualidade e baixo: `G`, `Em
 
 - Arquivo próprio, `blastano_musicas.sqlite` (Drift), separado do banco da Bíblia: os textos bíblicos podem ser reinstalados a partir do app, as músicas são dados da igreja e vão para a nuvem na Etapa 2.3.
 - Tabelas `songs` (com `search_key` e `sort_key` sem acentos, para busca e ordem) e `song_sections` (bloco, posição, tipo e conteúdo). Apagar uma música apaga os blocos.
-- Esquema na versão 1. As migrações versionadas ficam para a issue #20.
+- O id de cada música é um UUID v4 em texto, sorteado no aparelho. Assim, músicas criadas em aparelhos diferentes não colidem na sincronização da Etapa 2.3. O UUID só identifica: não é segredo nem autoriza acesso.
+- Esquema na versão 2 (issue #20).
+
+### Migração da versão 1 para a 2
+
+Na versão 1 o id era um número sequencial. Na primeira abertura com a versão 2, o app:
+
+1. Copia o banco para `blastano_musicas.sqlite.copia-migracao`, na mesma pasta, e confere a cópia. Sem cópia (falta de espaço, por exemplo), não migra. A cópia de uma tentativa anterior só é trocada quando a nova está pronta.
+2. Numa transação única, sorteia um UUID por música, troca o id nas duas tabelas, confere a quantidade de músicas e blocos e a ligação entre eles, e grava a versão 2. Qualquer falha desfaz tudo e o banco volta à versão 1.
+3. Apaga a cópia, só depois de o banco abrir na versão 2. Se a migração falhar, a cópia fica.
+
+Se o banco sumir e sobrar uma cópia, ela é guardada com outro nome (`.copia-migracao-<número>`) em vez de apagada.
+
+Um banco gravado por uma versão mais nova do app é recusado com um aviso, sem gravar nada. Por isso, depois de atualizar, não volte para uma versão anterior: a versão 1 do app também não abre o banco novo.
 
 ## Direitos autorais
 

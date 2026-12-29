@@ -25,7 +25,7 @@ final songListProvider = StreamProvider.autoDispose
     );
 
 /// Uma música completa.
-final songProvider = StreamProvider.autoDispose.family<Song?, int>(
+final songProvider = StreamProvider.autoDispose.family<Song?, String>(
   (ref, id) => ref.watch(songRepositoryProvider).watchSong(id),
 );
 
@@ -33,14 +33,14 @@ final songProvider = StreamProvider.autoDispose.family<Song?, int>(
 ///
 /// Fica só na memória: transpor para ensaiar não muda o tom salvo.
 final transpositionProvider =
-    NotifierProvider.family<TranspositionController, int, int>(
+    NotifierProvider.family<TranspositionController, int, String>(
       TranspositionController.new,
     );
 
 class TranspositionController extends Notifier<int> {
   TranspositionController(this.songId);
 
-  final int songId;
+  final String songId;
 
   @override
   int build() => 0;

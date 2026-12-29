@@ -10,16 +10,12 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
   $SongsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
     false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
@@ -130,6 +126,8 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
     }
     if (data.containsKey('title')) {
       context.handle(
@@ -202,7 +200,7 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SongRow(
       id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
       title: attachedDatabase.typeMapping.read(
@@ -247,7 +245,9 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
 }
 
 class SongRow extends DataClass implements Insertable<SongRow> {
-  final int id;
+  /// UUID v4 em texto: não se repete entre aparelhos, o que a
+  /// sincronização da Etapa 2.3 exige.
+  final String id;
   final String title;
   final String artist;
 
@@ -276,7 +276,7 @@ class SongRow extends DataClass implements Insertable<SongRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
+    map['id'] = Variable<String>(id);
     map['title'] = Variable<String>(title);
     map['artist'] = Variable<String>(artist);
     if (!nullToAbsent || originalKey != null) {
@@ -314,7 +314,7 @@ class SongRow extends DataClass implements Insertable<SongRow> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SongRow(
-      id: serializer.fromJson<int>(json['id']),
+      id: serializer.fromJson<String>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       artist: serializer.fromJson<String>(json['artist']),
       originalKey: serializer.fromJson<String?>(json['originalKey']),
@@ -329,7 +329,7 @@ class SongRow extends DataClass implements Insertable<SongRow> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'id': serializer.toJson<String>(id),
       'title': serializer.toJson<String>(title),
       'artist': serializer.toJson<String>(artist),
       'originalKey': serializer.toJson<String?>(originalKey),
@@ -342,7 +342,7 @@ class SongRow extends DataClass implements Insertable<SongRow> {
   }
 
   SongRow copyWith({
-    int? id,
+    String? id,
     String? title,
     String? artist,
     Value<String?> originalKey = const Value.absent(),
@@ -422,7 +422,7 @@ class SongRow extends DataClass implements Insertable<SongRow> {
 }
 
 class SongsCompanion extends UpdateCompanion<SongRow> {
-  final Value<int> id;
+  final Value<String> id;
   final Value<String> title;
   final Value<String> artist;
   final Value<String?> originalKey;
@@ -431,6 +431,7 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
   final Value<String> sortKey;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<int> rowid;
   const SongsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -441,9 +442,10 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     this.sortKey = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   SongsCompanion.insert({
-    this.id = const Value.absent(),
+    required String id,
     required String title,
     this.artist = const Value.absent(),
     this.originalKey = const Value.absent(),
@@ -452,13 +454,15 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     required String sortKey,
     required DateTime createdAt,
     required DateTime updatedAt,
-  }) : title = Value(title),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
        searchKey = Value(searchKey),
        sortKey = Value(sortKey),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<SongRow> custom({
-    Expression<int>? id,
+    Expression<String>? id,
     Expression<String>? title,
     Expression<String>? artist,
     Expression<String>? originalKey,
@@ -467,6 +471,7 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     Expression<String>? sortKey,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -478,11 +483,12 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
       if (sortKey != null) 'sort_key': sortKey,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   SongsCompanion copyWith({
-    Value<int>? id,
+    Value<String>? id,
     Value<String>? title,
     Value<String>? artist,
     Value<String?>? originalKey,
@@ -491,6 +497,7 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     Value<String>? sortKey,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<int>? rowid,
   }) {
     return SongsCompanion(
       id: id ?? this.id,
@@ -502,6 +509,7 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
       sortKey: sortKey ?? this.sortKey,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -509,7 +517,7 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<String>(id.value);
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
@@ -535,6 +543,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
     return map;
   }
 
@@ -549,7 +560,8 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
           ..write('searchKey: $searchKey, ')
           ..write('sortKey: $sortKey, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -563,11 +575,11 @@ class $SongSectionsTable extends SongSections
   $SongSectionsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _songIdMeta = const VerificationMeta('songId');
   @override
-  late final GeneratedColumn<int> songId = GeneratedColumn<int>(
+  late final GeneratedColumn<String> songId = GeneratedColumn<String>(
     'song_id',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES songs (id) ON DELETE CASCADE',
@@ -660,7 +672,7 @@ class $SongSectionsTable extends SongSections
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SongSectionRow(
       songId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}song_id'],
       )!,
       position: attachedDatabase.typeMapping.read(
@@ -685,7 +697,7 @@ class $SongSectionsTable extends SongSections
 }
 
 class SongSectionRow extends DataClass implements Insertable<SongSectionRow> {
-  final int songId;
+  final String songId;
   final int position;
   final String type;
 
@@ -700,7 +712,7 @@ class SongSectionRow extends DataClass implements Insertable<SongSectionRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['song_id'] = Variable<int>(songId);
+    map['song_id'] = Variable<String>(songId);
     map['position'] = Variable<int>(position);
     map['type'] = Variable<String>(type);
     map['content'] = Variable<String>(content);
@@ -722,7 +734,7 @@ class SongSectionRow extends DataClass implements Insertable<SongSectionRow> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SongSectionRow(
-      songId: serializer.fromJson<int>(json['songId']),
+      songId: serializer.fromJson<String>(json['songId']),
       position: serializer.fromJson<int>(json['position']),
       type: serializer.fromJson<String>(json['type']),
       content: serializer.fromJson<String>(json['content']),
@@ -732,7 +744,7 @@ class SongSectionRow extends DataClass implements Insertable<SongSectionRow> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'songId': serializer.toJson<int>(songId),
+      'songId': serializer.toJson<String>(songId),
       'position': serializer.toJson<int>(position),
       'type': serializer.toJson<String>(type),
       'content': serializer.toJson<String>(content),
@@ -740,7 +752,7 @@ class SongSectionRow extends DataClass implements Insertable<SongSectionRow> {
   }
 
   SongSectionRow copyWith({
-    int? songId,
+    String? songId,
     int? position,
     String? type,
     String? content,
@@ -783,7 +795,7 @@ class SongSectionRow extends DataClass implements Insertable<SongSectionRow> {
 }
 
 class SongSectionsCompanion extends UpdateCompanion<SongSectionRow> {
-  final Value<int> songId;
+  final Value<String> songId;
   final Value<int> position;
   final Value<String> type;
   final Value<String> content;
@@ -796,7 +808,7 @@ class SongSectionsCompanion extends UpdateCompanion<SongSectionRow> {
     this.rowid = const Value.absent(),
   });
   SongSectionsCompanion.insert({
-    required int songId,
+    required String songId,
     required int position,
     required String type,
     required String content,
@@ -806,7 +818,7 @@ class SongSectionsCompanion extends UpdateCompanion<SongSectionRow> {
        type = Value(type),
        content = Value(content);
   static Insertable<SongSectionRow> custom({
-    Expression<int>? songId,
+    Expression<String>? songId,
     Expression<int>? position,
     Expression<String>? type,
     Expression<String>? content,
@@ -822,7 +834,7 @@ class SongSectionsCompanion extends UpdateCompanion<SongSectionRow> {
   }
 
   SongSectionsCompanion copyWith({
-    Value<int>? songId,
+    Value<String>? songId,
     Value<int>? position,
     Value<String>? type,
     Value<String>? content,
@@ -841,7 +853,7 @@ class SongSectionsCompanion extends UpdateCompanion<SongSectionRow> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (songId.present) {
-      map['song_id'] = Variable<int>(songId.value);
+      map['song_id'] = Variable<String>(songId.value);
     }
     if (position.present) {
       map['position'] = Variable<int>(position.value);
@@ -894,7 +906,7 @@ abstract class _$SongsDatabase extends GeneratedDatabase {
 }
 
 typedef $$SongsTableCreateCompanionBuilder = SongsCompanion Function({
-  Value<int> id,
+  required String id,
   required String title,
   Value<String> artist,
   Value<String?> originalKey,
@@ -903,9 +915,10 @@ typedef $$SongsTableCreateCompanionBuilder = SongsCompanion Function({
   required String sortKey,
   required DateTime createdAt,
   required DateTime updatedAt,
+  Value<int> rowid,
 });
 typedef $$SongsTableUpdateCompanionBuilder = SongsCompanion Function({
-  Value<int> id,
+  Value<String> id,
   Value<String> title,
   Value<String> artist,
   Value<String?> originalKey,
@@ -914,6 +927,7 @@ typedef $$SongsTableUpdateCompanionBuilder = SongsCompanion Function({
   Value<String> sortKey,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
+  Value<int> rowid,
 });
 
 final class $$SongsTableReferences
@@ -930,7 +944,7 @@ final class $$SongsTableReferences
     final manager = $$SongSectionsTableTableManager(
       $_db,
       $_db.songSections,
-    ).filter((f) => f.songId.id.sqlEquals($_itemColumn<int>('id')!));
+    ).filter((f) => f.songId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_songSectionsRefsTable($_db));
     return ProcessedTableManager(
@@ -948,7 +962,7 @@ class $$SongsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
+  ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
   );
@@ -1028,7 +1042,7 @@ class $$SongsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
+  ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
   );
@@ -1083,7 +1097,7 @@ class $$SongsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get title =>
@@ -1166,7 +1180,7 @@ class $$SongsTableTableManager
               $$SongsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                Value<String> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> artist = const Value.absent(),
                 Value<String?> originalKey = const Value.absent(),
@@ -1175,6 +1189,7 @@ class $$SongsTableTableManager
                 Value<String> sortKey = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => SongsCompanion(
                 id: id,
                 title: title,
@@ -1185,10 +1200,11 @@ class $$SongsTableTableManager
                 sortKey: sortKey,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                required String id,
                 required String title,
                 Value<String> artist = const Value.absent(),
                 Value<String?> originalKey = const Value.absent(),
@@ -1197,6 +1213,7 @@ class $$SongsTableTableManager
                 required String sortKey,
                 required DateTime createdAt,
                 required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
               }) => SongsCompanion.insert(
                 id: id,
                 title: title,
@@ -1207,6 +1224,7 @@ class $$SongsTableTableManager
                 sortKey: sortKey,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -1266,7 +1284,7 @@ typedef $$SongsTableProcessedTableManager =
     >;
 typedef $$SongSectionsTableCreateCompanionBuilder =
     SongSectionsCompanion Function({
-      required int songId,
+      required String songId,
       required int position,
       required String type,
       required String content,
@@ -1274,7 +1292,7 @@ typedef $$SongSectionsTableCreateCompanionBuilder =
     });
 typedef $$SongSectionsTableUpdateCompanionBuilder =
     SongSectionsCompanion Function({
-      Value<int> songId,
+      Value<String> songId,
       Value<int> position,
       Value<String> type,
       Value<String> content,
@@ -1290,7 +1308,7 @@ final class $$SongSectionsTableReferences
       db.songs.createAlias('song_sections__song_id__songs__id');
 
   $$SongsTableProcessedTableManager get songId {
-    final $_column = $_itemColumn<int>('song_id')!;
+    final $_column = $_itemColumn<String>('song_id')!;
 
     final manager = $$SongsTableTableManager(
       $_db,
@@ -1470,7 +1488,7 @@ class $$SongSectionsTableTableManager
               $$SongSectionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> songId = const Value.absent(),
+                Value<String> songId = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<String> content = const Value.absent(),
@@ -1484,7 +1502,7 @@ class $$SongSectionsTableTableManager
               ),
           createCompanionCallback:
               ({
-                required int songId,
+                required String songId,
                 required int position,
                 required String type,
                 required String content,

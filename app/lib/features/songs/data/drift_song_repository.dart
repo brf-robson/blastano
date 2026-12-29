@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../domain/chord.dart';
 import '../domain/song.dart';
 import '../domain/song_repository.dart';
+import 'song_id.dart';
 import 'songs_database.dart';
 
 /// [SongRepository] sobre o banco SQLite local.
@@ -36,7 +37,7 @@ class DriftSongRepository implements SongRepository {
   }
 
   @override
-  Stream<Song?> watchSong(int id) {
+  Stream<Song?> watchSong(String id) {
     final song = (_db.select(
       _db.songs,
     )..where((s) => s.id.equals(id))).watchSingleOrNull();
@@ -65,7 +66,7 @@ class DriftSongRepository implements SongRepository {
   }
 
   @override
-  Future<int> save(Song song) => _db.transaction(() async {
+  Future<String> save(Song song) => _db.transaction(() async {
     final now = DateTime.now();
     final title = song.title.trim();
     final artist = song.artist.trim();
@@ -78,11 +79,12 @@ class DriftSongRepository implements SongRepository {
       sortKey: Value(foldText(title)),
       updatedAt: Value(now),
     );
-    final int id;
+    final String id;
     if (song.id == null) {
-      id = await _db
+      id = newSongId();
+      await _db
           .into(_db.songs)
-          .insert(values.copyWith(createdAt: Value(now)));
+          .insert(values.copyWith(id: Value(id), createdAt: Value(now)));
     } else {
       id = song.id!;
       await (_db.update(
@@ -107,7 +109,7 @@ class DriftSongRepository implements SongRepository {
   });
 
   @override
-  Future<void> delete(int id) =>
+  Future<void> delete(String id) =>
       (_db.delete(_db.songs)..where((s) => s.id.equals(id))).go();
 
   static String _escapeLike(String text) =>
