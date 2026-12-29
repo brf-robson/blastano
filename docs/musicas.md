@@ -68,6 +68,7 @@ Um banco gravado por uma versão mais nova do app é recusado com um aviso, sem 
 - **Abrir**: o aviso aparece na hora, com **Tentar de novo**. O Drift guarda o erro de abertura, então o botão fecha o banco e abre outra vez, em vez de repetir só a consulta. A repetição automática do Riverpod fica desligada no app todo (`appRoot`, em `main.dart`): com dados locais ela só atrasava o aviso em 38 s. Um provider que use a rede pode ligar a sua com `retry`.
 - **Salvar ou apagar**: o editor avisa, mantém o que foi preenchido e deixa tentar de novo.
 - **Texto na tela**: só o de `SongsDatabaseException`. Qualquer outro erro vira um texto simples, porque o original traz inglês e SQL.
+- **Erro do outro isolate**: no app o banco roda em segundo plano, e o Drift embrulha o erro em `DriftRemoteException`. O repositório o desembrulha com `originalError` (`shared/database/original_error.dart`) antes de a tela olhar o tipo. Teste isso com `NativeDatabase.createBackgroundConnection`: com o banco no mesmo isolate, o erro não vem embrulhado.
 - **Diagnóstico**: em modo de depuração, a causa sai no console com o tipo e o código do erro. O texto original não é registrado: pode trazer a letra da música e o caminho com o nome do usuário.
 
 ## Direitos autorais

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/design_system/tokens.dart';
+import '../../../../shared/widgets/message_view.dart';
 import '../../domain/songs_database_exception.dart';
 import '../songs_providers.dart';
 
@@ -17,44 +17,22 @@ class SongsErrorView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final details = switch (error) {
       SongsDatabaseException(:final message) => message,
       _ => 'Tente de novo. Se continuar, feche o app e abra outra vez.',
     };
     return Center(
+      // Os avisos são longos: com texto grande, precisam rolar.
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSizes.readableWidth),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Semantics(
-                liveRegion: true,
-                child: Column(
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      details,
-                      style: theme.textTheme.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(
-                key: const ValueKey('retry-songs'),
-                onPressed: () => reopenSongsDatabase(ref),
-                child: const Text('Tentar de novo'),
-              ),
-            ],
+        child: Semantics(
+          liveRegion: true,
+          child: MessageView(
+            text: '$title\n$details',
+            action: FilledButton(
+              key: const ValueKey('retry-songs'),
+              onPressed: () => reopenSongsDatabase(ref),
+              child: const Text('Tentar de novo'),
+            ),
           ),
         ),
       ),

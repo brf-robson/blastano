@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:blastano/features/appearance/data/shared_prefs_appearance_repository.dart';
 import 'package:blastano/features/bible/data/bible_importer.dart';
 import 'package:blastano/features/bible/presentation/bible_providers.dart';
 import 'package:blastano/features/profiles/data/shared_prefs_profile_repository.dart';
@@ -44,11 +45,20 @@ void main() {
       run("INSERT INTO song_sections VALUES (99,0,'verse','x')");
   void repairFile() => run('DELETE FROM song_sections WHERE song_id = 99');
 
-  Future<void> pump(WidgetTester tester, {bool settle = true}) => pumpApp(
+  Future<void> pump(
+    WidgetTester tester, {
+    bool settle = true,
+    Size size = const Size(500, 1000),
+    double textScale = 1,
+    SongsDatabase Function()? openSongs,
+  }) => pumpApp(
     tester,
-    size: const Size(500, 1000),
-    storedValues: {SharedPrefsProfileRepository.storageKey: 'equipe'},
-    openSongs: () => SongsDatabase(NativeDatabase(file)),
+    size: size,
+    storedValues: {
+      SharedPrefsProfileRepository.storageKey: 'equipe',
+      SharedPrefsAppearanceRepository.textScaleKey: textScale,
+    },
+    openSongs: openSongs ?? () => SongsDatabase(NativeDatabase(file)),
     settle: settle,
   );
 
@@ -90,7 +100,7 @@ void main() {
     await t.enterText(key('song-title'), 'Água Nova');
     await tap(t, 'save-song');
     expect(find.text('Água Nova'), findsWidgets);
-    await t.pageBack();
+    await t.tap(find.byTooltip('Voltar'));
     await t.pumpAndSettle();
     await t.enterText(key('song-search-field'), 'agua nova');
     await t.pumpAndSettle();
@@ -121,6 +131,50 @@ void main() {
     run('PRAGMA user_version = 3');
     await pump(t, settle: false);
     expect(await millisecondsUntil(t, 'versão mais nova'), lessThan(3000));
+  });
+
+  // No app o banco roda em outro isolate, e o erro chega embrulhado pelo Drift.
+  group('conexão em segundo plano, como no app: a mensagem certa na tela', () {
+    for (final (name, message, damage) in [
+      (
+        'versão mais nova',
+        'gravado por uma versão mais nova do app',
+        () => run('PRAGMA user_version = 3'),
+      ),
+      (
+        'falha na migração',
+        'Não foi possível atualizar o repertório. As músicas continuam '
+            'guardadas',
+        breakFile,
+      ),
+      (
+        'falha na cópia',
+        'Não foi possível fazer a cópia de segurança do repertório',
+        () => Directory('${file.path}.copia-migracao.tmp').createSync(),
+      ),
+    ]) {
+      testWidgets(name, (t) async {
+        damage();
+        // O isolate responde em tempo real, fora do relógio do teste.
+        final db = (await t.runAsync(
+          () async =>
+              SongsDatabase(NativeDatabase.createBackgroundConnection(file)),
+        ))!;
+        await pump(t, settle: false, openSongs: () => db);
+        for (var i = 0; i < 500; i++) {
+          if (find.byKey(const ValueKey('retry-songs')).evaluate().isNotEmpty) {
+            break;
+          }
+          await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await t.pump();
+        }
+        expect(find.textContaining(message), findsOneWidget);
+        expect(find.textContaining('espaço'), findsNothing);
+        expectNoTechnicalText();
+      });
+    }
   });
 
   testWidgets('Bíblia que não abre também avisa em até 3 s', (t) async {
@@ -161,12 +215,25 @@ void main() {
     expect(find.text('Semente'), findsOneWidget);
   });
 
+  testWidgets('texto em 200% num celular pequeno: o aviso rola', (t) async {
+    breakFile();
+    await pump(t, size: const Size(320, 640), textScale: 2);
+    expect(t.takeException(), isNull);
+    repairFile();
+    await tap(t, 'retry-songs');
+    expect(t.takeException(), isNull);
+    expect(find.text('Água Viva'), findsOneWidget);
+  });
+
   testWidgets('arquivo estragado: texto simples, sem SQL nem inglês', (
     t,
   ) async {
     file.writeAsStringSync('isto não é um banco ' * 500);
     await pump(t);
-    expect(find.text('Não foi possível abrir o repertório.'), findsOneWidget);
+    expect(
+      find.textContaining('Não foi possível abrir o repertório.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Tente de novo'), findsOneWidget);
     expectNoTechnicalText();
   });
@@ -179,7 +246,10 @@ void main() {
     run('ALTER TABLE song_sections RENAME TO escondida');
     await t.tap(find.text('Água Viva'));
     await t.pumpAndSettle();
-    expect(find.text('Não foi possível abrir a música.'), findsOneWidget);
+    expect(
+      find.textContaining('Não foi possível abrir a música.'),
+      findsOneWidget,
+    );
     expectNoTechnicalText();
 
     run('ALTER TABLE escondida RENAME TO song_sections');

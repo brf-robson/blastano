@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:drift/native.dart' show SqliteException;
 import 'package:flutter/foundation.dart';
 
+import '../../../shared/database/original_error.dart';
 import '../domain/songs_database_exception.dart';
 
 /// Conferência que falhou durante a cópia ou a migração.
@@ -17,15 +17,6 @@ class SongsCheckException implements Exception {
 
   @override
   String toString() => message;
-}
-
-/// O erro original, sem o embrulho que o Drift põe no que vem do isolate.
-Object originalError(Object error) {
-  var original = error;
-  while (original is DriftRemoteException) {
-    original = original.remoteCause;
-  }
-  return original;
 }
 
 /// O erro foi falta de espaço no aparelho?

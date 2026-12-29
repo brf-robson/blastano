@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../shared/database/original_error.dart';
 import '../domain/chord.dart';
 import '../domain/song.dart';
 import '../domain/song_repository.dart';

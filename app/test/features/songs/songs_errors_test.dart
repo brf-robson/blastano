@@ -36,7 +36,7 @@ void main() {
 
   /// O erro que a tela recebe com o banco em segundo plano, como no app.
   Future<Object> openError() async {
-    final db = SongsDatabase(NativeDatabase.createInBackground(file));
+    final db = SongsDatabase(NativeDatabase.createBackgroundConnection(file));
     try {
       await DriftSongRepository(db).watchSongs().first;
     } on Object catch (error) {
@@ -73,6 +73,33 @@ void main() {
     },
   );
 
+  test('toda operação entrega o erro sem o embrulho do Drift', () async {
+    createV1(file.path, 3);
+    sqlite3.open(file.path)
+      ..execute('PRAGMA user_version = 3')
+      ..close();
+    final db = SongsDatabase(NativeDatabase.createBackgroundConnection(file));
+    final repository = DriftSongRepository(db);
+    for (final action in <Future<Object?> Function()>[
+      () => db.customSelect('SELECT 1').get(),
+      () => repository.watchSongs().first,
+      () => repository.watchSong('x').first,
+      () => repository.save(const Song(title: 'x')),
+      () => repository.delete('x'),
+    ].indexed) {
+      await expectLater(
+        action.$2(),
+        throwsA(
+          // Direto no banco o erro chega embrulhado; pelo repositório, não.
+          action.$1 == 0
+              ? isA<DriftRemoteException>()
+              : isA<SongsDatabaseException>(),
+        ),
+      );
+    }
+    await db.close();
+  });
+
   test('reabrir em segundo plano, como no app, resolve a falha', () async {
     createV1(file.path, 3);
     void run(String sql) => sqlite3.open(file.path)
@@ -84,7 +111,9 @@ void main() {
     final container = ProviderContainer.test(
       overrides: [
         songsDatabaseProvider.overrideWith((ref) {
-          final db = SongsDatabase(NativeDatabase.createInBackground(file));
+          final db = SongsDatabase(
+            NativeDatabase.createBackgroundConnection(file),
+          );
           ref.onDispose(() => closing.add(db.close()));
           return db;
         }),
@@ -118,7 +147,7 @@ void main() {
   });
 
   test('erro de gravação: registra só o código, nunca a letra', () async {
-    final db = SongsDatabase(NativeDatabase.createInBackground(file));
+    final db = SongsDatabase(NativeDatabase.createBackgroundConnection(file));
     await db.customStatement(
       'CREATE TRIGGER falha BEFORE INSERT ON song_sections '
       "BEGIN SELECT RAISE(ABORT, 'falha'); END",
@@ -166,7 +195,7 @@ void main() {
 
     // Disco cheio de verdade para o SQLite, vindo do isolate de fundo.
     final db = SongsDatabase(
-      NativeDatabase.createInBackground(file, setup: _limitPages),
+      NativeDatabase.createBackgroundConnection(file, setup: _limitPages),
     );
     Object? error;
     try {
