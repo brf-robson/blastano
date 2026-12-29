@@ -153,6 +153,11 @@ abstract final class AppTheme {
               )
             : null,
       ),
+      // Mês e setas do calendário: a cor padrão do Material (onSurface a 60%)
+      // fica abaixo do contraste mínimo.
+      datePickerTheme: DatePickerThemeData(
+        subHeaderForegroundColor: scheme.onSurfaceVariant,
+      ),
       dividerTheme: DividerThemeData(
         color: highContrast ? scheme.outline : null,
         thickness: highContrast ? AppSizes.highContrastBorder : null,

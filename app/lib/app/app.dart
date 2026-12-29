@@ -15,6 +15,11 @@ class BlastanoApp extends ConsumerWidget {
   /// continuar utilizável mesmo com tudo no máximo.
   static const maxTextScale = 3.0;
 
+  /// O app existe só em português do Brasil, seja qual for o idioma do
+  /// aparelho: datas, seletores e rótulos automáticos (como "Voltar") seguem
+  /// este idioma.
+  static const locale = Locale('pt', 'BR');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
@@ -35,6 +40,9 @@ class BlastanoApp extends ConsumerWidget {
     return MaterialApp.router(
       title: Brand.appName,
       debugShowCheckedModeBanner: false,
+      locale: locale,
+      supportedLocales: const [locale],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: light,
       darkTheme: dark,
       // Usados quando o próprio aparelho pede alto contraste.
@@ -47,8 +55,11 @@ class BlastanoApp extends ConsumerWidget {
         final device = MediaQuery.textScalerOf(context).scale(1);
         final scale = (device * appearance.textScale).clamp(0.5, maxTextScale);
         return MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(scale),
+            // Relógio de 24 h mesmo que o aparelho use AM/PM.
+            alwaysUse24HourFormat: true,
+          ),
           child: child!,
         );
       },

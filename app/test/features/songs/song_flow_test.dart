@@ -102,7 +102,7 @@ void main() {
     // Leitor de tela ouve a letra e depois os acordes da linha.
     expect(_semantics('Vem a brisa mansa. Acordes: D, A'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Voltar'));
     await tester.pumpAndSettle();
     expect(find.text('Brisa'), findsOneWidget);
     expect(find.text('Autor Exemplo · Tom D · 90 BPM'), findsOneWidget);
@@ -184,7 +184,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Esta música foi apagada.'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Voltar'));
     await tester.pumpAndSettle();
     expect(find.text('O repertório está vazio.'), findsOneWidget);
   });
